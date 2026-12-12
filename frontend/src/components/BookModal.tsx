@@ -53,7 +53,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
             </span>
             <h2
               id="book-modal-title"
-              className="font-heading mt-2.5 text-[28px] leading-[28px] font-bold uppercase text-[#16110a]"
+              className="font-heading mt-2.5 text-[26px] leading-[30px] font-semibold tracking-[-0.015em] text-[#16110a]"
             >
               {event.name}
             </h2>

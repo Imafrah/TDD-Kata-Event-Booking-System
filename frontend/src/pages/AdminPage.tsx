@@ -62,7 +62,7 @@ export function AdminPage() {
   if (user?.role !== 'admin') {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
-        <h1 className="font-heading text-[32px] font-bold uppercase text-[#fff8e7]">
+        <h1 className="font-heading text-[28px] font-semibold text-[#fff8e7]">
           Access restricted
         </h1>
         <p className="mt-2 text-[14px] text-[#fff1a2]/80">
@@ -166,7 +166,7 @@ export function AdminPage() {
         <p className="font-note -rotate-1 text-[18px] text-[#b6fe00]">
           inventory and listings
         </p>
-        <h1 className="font-heading mt-1 text-[48px] leading-[46px] font-extrabold tracking-[-0.02em] uppercase text-[#fff8e7]">
+        <h1 className="font-heading mt-1 text-[44px] leading-[48px] font-semibold tracking-[-0.02em] text-[#fff8e7]">
           Admin console
         </h1>
         <p className="mt-2 text-[14px] leading-[20px] text-[#fff1a2]/85">
@@ -195,7 +195,7 @@ export function AdminPage() {
             onSubmit={handleSubmit}
             className="rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-6 text-[#16110a] shadow-[4px_4px_0_#16110a]"
           >
-            <h2 className="font-heading text-[26px] leading-none font-bold uppercase text-[#16110a]">
+            <h2 className="font-heading text-[24px] leading-none font-semibold text-[#16110a]">
               {editingId ? 'Update event' : 'Add event'}
             </h2>
 
@@ -252,7 +252,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#16110a]">Ticket price ($)</label>
+                  <label className="block text-[13px] font-semibold text-[#16110a]">Ticket price (₹)</label>
                   <input
                     type="number"
                     required
@@ -326,7 +326,7 @@ export function AdminPage() {
         <section className="lg:col-span-8">
           <div className="rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-6 text-[#16110a] shadow-[4px_4px_0_#16110a]">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-[26px] leading-none font-bold uppercase text-[#16110a]">
+              <h2 className="font-heading text-[24px] leading-none font-semibold text-[#16110a]">
                 Event inventory
               </h2>
               <span className="rounded-[6px] border border-[#16110a] bg-[#fcd805] px-2.5 py-0.5 font-mono text-[12px] font-semibold tabular-nums text-[#16110a]">
@@ -358,7 +358,7 @@ export function AdminPage() {
                           {formatCategoryLabel(evt.category)}
                         </span>
                       </div>
-                      <h3 className="font-heading pt-1 text-[22px] leading-none font-bold uppercase text-[#16110a]">
+                      <h3 className="font-heading pt-1 text-[20px] leading-[24px] font-semibold text-[#16110a]">
                         {evt.name}
                       </h3>
                       <p className="text-[13px] tabular-nums text-[#16110a]/75">

@@ -22,12 +22,12 @@ describe('BookModal', () => {
     const onClose = vi.fn();
     render(<BookModal event={sampleEvent} onClose={onClose} onConfirm={onConfirm} />);
 
-    expect(screen.getAllByText('$50.00')).toHaveLength(2);
+    expect(screen.getAllByText('₹50.00')).toHaveLength(2);
 
     fireEvent.click(screen.getByLabelText('Increase tickets'));
     fireEvent.click(screen.getByLabelText('Increase tickets'));
 
-    expect(screen.getByText('$150.00')).toBeInTheDocument();
+    expect(screen.getByText('₹150.00')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
 

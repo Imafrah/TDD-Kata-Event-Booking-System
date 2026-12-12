@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-heading: "Fraunces", Georgia, serif;
   --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
   --font-note: "Nothing You Could Do", cursive;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -39,6 +39,7 @@
 
 .font-heading {
   font-family: var(--font-heading);
+  font-variation-settings: "SOFT" 50, "WONK" 1;
 }
 
 .font-note {

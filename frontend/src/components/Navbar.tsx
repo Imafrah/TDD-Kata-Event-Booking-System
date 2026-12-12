@@ -44,7 +44,7 @@ export function Navbar() {
                 />
               </svg>
             </span>
-            <span className="font-heading text-[26px] leading-none font-extrabold tracking-[-0.02em] uppercase text-[#fff8e7]">
+            <span className="font-heading text-[24px] leading-none font-semibold tracking-[-0.02em] text-[#fff8e7]">
               TicketPulse
             </span>
           </NavLink>

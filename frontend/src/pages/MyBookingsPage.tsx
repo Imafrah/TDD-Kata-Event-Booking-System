@@ -55,7 +55,7 @@ export function MyBookingsPage() {
           <p className="font-note -rotate-1 text-[18px] text-[#b6fe00]">
             your saved passes
           </p>
-          <h1 className="font-heading mt-1 text-[48px] leading-[46px] font-extrabold tracking-[-0.02em] uppercase text-[#fff8e7]">
+          <h1 className="font-heading mt-1 text-[44px] leading-[48px] font-semibold tracking-[-0.02em] text-[#fff8e7]">
             My bookings
           </h1>
           <p className="mt-2 text-[14px] leading-[20px] text-[#fff1a2]/85">
@@ -99,7 +99,7 @@ export function MyBookingsPage() {
         ) : bookings.length === 0 ? (
           <div className="rounded-[12px] border-2 border-[#16110a] bg-[#fff8e7] p-12 text-center text-[#16110a] shadow-[4px_4px_0_#16110a]">
             <Ticket className="mx-auto h-5 w-5 text-[#16110a]/60" strokeWidth={1.75} />
-            <p className="font-heading mt-3 text-[28px] font-bold uppercase">
+            <p className="font-heading mt-3 text-[24px] font-semibold text-[#16110a]">
               No bookings recorded
             </p>
             <p className="mt-1 text-[13px] text-[#16110a]/70">
@@ -132,7 +132,7 @@ export function MyBookingsPage() {
                     </span>
                   </div>
 
-                  <h2 className="font-heading mt-3 text-[26px] leading-[26px] font-bold uppercase text-[#16110a]">
+                  <h2 className="font-heading mt-3 text-[23px] leading-[28px] font-semibold tracking-[-0.015em] text-[#16110a]">
                     {booking.event.name}
                   </h2>
 
