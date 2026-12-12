@@ -65,7 +65,7 @@ export function AuthPage() {
                     />
                   </svg>
                 </span>
-                <span className="font-heading text-[24px] leading-none font-semibold tracking-[-0.02em]">
+                <span className="font-heading text-[26px] leading-none font-bold">
                   TicketPulse
                 </span>
               </div>
@@ -75,7 +75,7 @@ export function AuthPage() {
               </span>
             </div>
 
-            <h1 className="font-heading mt-8 text-[44px] leading-[46px] font-semibold tracking-[-0.02em] text-[#16110a]">
+            <h1 className="font-heading mt-8 text-[46px] leading-[48px] font-bold text-[#16110a]">
               Stick with live moments
             </h1>
             <p className="font-note mt-2 -rotate-1 text-[20px] text-[#16110a]">
@@ -104,7 +104,7 @@ export function AuthPage() {
                 </span>
               </div>
               <div className="border-t-2 border-dashed border-[#16110a]/25 px-4 py-3">
-                <p className="font-heading text-[20px] leading-[24px] font-semibold text-[#16110a]">
+                <p className="font-heading text-[22px] leading-[26px] font-bold text-[#16110a]">
                   Neon Horizons Live Tour
                 </p>
                 <div className="mt-1.5 flex items-center justify-between text-[13px] text-[#16110a]/75">
@@ -174,7 +174,7 @@ export function AuthPage() {
             </button>
           </div>
 
-          <h2 className="font-heading text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-[#16110a]">
+          <h2 className="font-heading text-[32px] leading-[36px] font-bold text-[#16110a]">
             {mode === 'login' ? 'Sign in to TicketPulse' : 'Create member account'}
           </h2>
           <p className="mt-1.5 text-[14px] leading-[20px] text-[#16110a]/70">

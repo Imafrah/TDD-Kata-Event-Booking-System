@@ -68,7 +68,7 @@ flowchart LR
 
 ### Frontend Design System
 
-- Styled with a tactile sticker-book aesthetic (`#013900` deep forest canvas, `#fff8e7` / `#fff1a2` cream cards, `#b6fe00` acid lime CTAs, `#ff7e00` safety orange highlights, `#fcd805` sticker tags) pairing **Fraunces** (soft editorial display serif), **Inter Tight**, **Nothing You Could Do**, and **JetBrains Mono** (`tabular-nums`) with Indian Rupee (`₹`) currency formatting.
+- Styled with a tactile sticker-book aesthetic (`#013900` deep forest canvas, `#fff8e7` / `#fff1a2` cream cards, `#b6fe00` acid lime CTAs, `#ff7e00` safety orange highlights, `#fcd805` sticker tags) pairing **Kalmansk** (rounded condensed industrial display font, with `Barlow Condensed` fallback), **Inter Tight**, **Nothing You Could Do**, and **JetBrains Mono** (`tabular-nums`) with Indian Rupee (`₹`) currency formatting.
 
 ---
 

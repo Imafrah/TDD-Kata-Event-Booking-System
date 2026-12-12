@@ -133,7 +133,7 @@ export function EventsPage() {
           <p className="font-note -rotate-1 text-[18px] text-[#b6fe00]">
             live box office schedule
           </p>
-          <h1 className="font-heading mt-1 text-[44px] leading-[48px] font-semibold tracking-[-0.02em] text-[#fff8e7]">
+          <h1 className="font-heading mt-1 text-[48px] leading-[50px] font-bold text-[#fff8e7]">
             Upcoming events
           </h1>
           <p className="mt-2 text-[14px] leading-[20px] text-[#fff1a2]/85">
@@ -155,7 +155,7 @@ export function EventsPage() {
       <section className="mt-6 rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-5 text-[#16110a] shadow-[4px_4px_0_#16110a]">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="font-heading text-[22px] leading-none font-semibold text-[#16110a]">
+            <h2 className="font-heading text-[22px] leading-none font-bold text-[#16110a]">
               Filter schedule
             </h2>
             <span className="font-note text-[15px] text-[#16110a]/70">
@@ -310,7 +310,7 @@ export function EventsPage() {
           </div>
         ) : events.length === 0 ? (
           <div className="rounded-[12px] border-2 border-[#16110a] bg-[#fff8e7] p-12 text-center text-[#16110a] shadow-[4px_4px_0_#16110a]">
-            <p className="font-heading text-[24px] font-semibold text-[#16110a]">
+            <p className="font-heading text-[26px] font-bold text-[#16110a]">
               No upcoming events match
             </p>
             <p className="mt-1 text-[13px] text-[#16110a]/70">

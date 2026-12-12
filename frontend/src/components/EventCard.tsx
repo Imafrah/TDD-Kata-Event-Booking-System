@@ -45,7 +45,7 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
           </span>
         </div>
 
-        <h3 className="font-heading mt-3.5 text-[23px] leading-[28px] font-semibold tracking-[-0.015em] text-[#16110a]">
+        <h3 className="font-heading mt-3.5 text-[24px] leading-[28px] font-bold text-[#16110a]">
           {event.name}
         </h3>
 
