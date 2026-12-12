@@ -22,11 +22,21 @@ const MAX_CACHE_ENTRIES = 200;
  */
 export class EventService {
   private readonly readCache = new Map<string, CacheEntry>();
+  private cacheHits = 0;
+  private cacheMisses = 0;
 
   constructor(private readonly eventRepo: IEventRepository) {}
 
   public invalidateCache(): void {
     this.readCache.clear();
+  }
+
+  public getCacheStats(): { hits: number; misses: number; size: number } {
+    return {
+      hits: this.cacheHits,
+      misses: this.cacheMisses,
+      size: this.readCache.size
+    };
   }
 
   async listUpcomingEvents(includePast = false): Promise<Event[]> {
@@ -192,11 +202,16 @@ export class EventService {
 
   private getCached(key: string, nowMs: number): Event[] | null {
     const entry = this.readCache.get(key);
-    if (!entry) return null;
-    if (entry.expiresAt <= nowMs) {
-      this.readCache.delete(key);
+    if (!entry) {
+      this.cacheMisses += 1;
       return null;
     }
+    if (entry.expiresAt <= nowMs) {
+      this.readCache.delete(key);
+      this.cacheMisses += 1;
+      return null;
+    }
+    this.cacheHits += 1;
     return entry.events;
   }
 

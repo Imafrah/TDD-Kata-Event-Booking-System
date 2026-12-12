@@ -12,6 +12,9 @@ export interface AppConfig {
   seedAdminEmail: string;
   seedAdminPassword: string;
   seedAdminName: string;
+  rateLimitWindowMs: number;
+  authRateLimitMax: number;
+  apiRateLimitMax: number;
 }
 
 export function loadConfig(): AppConfig {
@@ -23,6 +26,9 @@ export function loadConfig(): AppConfig {
     corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
     seedAdminEmail: process.env.SEED_ADMIN_EMAIL ?? 'admin@ticketpulse.com',
     seedAdminPassword: process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123',
-    seedAdminName: process.env.SEED_ADMIN_NAME ?? 'Platform Admin'
+    seedAdminName: process.env.SEED_ADMIN_NAME ?? 'Platform Admin',
+    rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 60_000),
+    authRateLimitMax: Number(process.env.AUTH_RATE_LIMIT_MAX ?? 60),
+    apiRateLimitMax: Number(process.env.API_RATE_LIMIT_MAX ?? 1000)
   };
 }

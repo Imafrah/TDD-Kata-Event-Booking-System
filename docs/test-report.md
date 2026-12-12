@@ -4,40 +4,41 @@
 
 | Suite | Framework | Test Files | Tests Passed | Status |
 | --- | --- | --- | --- | --- |
-| Backend (Unit & Integration) | Vitest + Supertest + SQLite | 7 | 37 / 37 | Passed |
+| Backend (Unit & Integration) | Vitest + Supertest + SQLite | 8 | 40 / 40 | Passed |
 | Frontend (Component & Page Tests) | Vitest + React Testing Library | 3 | 6 / 6 | Passed |
-| **Total** | | **10** | **43 / 43** | **Passed** |
+| **Total** | | **11** | **46 / 46** | **Passed** |
 
 ---
 
 ## Backend Test Execution & Coverage (`npm run test:coverage`)
 
 ```text
- ✓ tests/unit/eventService.test.ts (6 tests) 9ms
- ✓ tests/unit/bookingService.test.ts (5 tests) 11ms
- ✓ tests/unit/authService.test.ts (5 tests) 271ms
- ✓ tests/integration/auth.test.ts (6 tests) 420ms
- ✓ tests/integration/events.test.ts (5 tests) 831ms
- ✓ tests/integration/concurrency.test.ts (3 tests) 1067ms
- ✓ tests/integration/bookings.test.ts (7 tests) 1480ms
+ ✓ tests/unit/bookingService.test.ts (5 tests) 13ms
+ ✓ tests/unit/eventService.test.ts (6 tests) 14ms
+ ✓ tests/unit/authService.test.ts (5 tests) 422ms
+ ✓ tests/integration/systemDesign.test.ts (3 tests) 651ms
+ ✓ tests/integration/auth.test.ts (6 tests) 672ms
+ ✓ tests/integration/events.test.ts (5 tests) 1287ms
+ ✓ tests/integration/concurrency.test.ts (3 tests) 1604ms
+ ✓ tests/integration/bookings.test.ts (7 tests) 2212ms
 
- Test Files  7 passed (7)
-      Tests  37 passed (37)
+ Test Files  8 passed (8)
+      Tests  40 passed (40)
 ```
 
 ### V8 Coverage Summary
 
 | File / Directory | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- | --- |
-| **All files** | **87.01** | **79.93** | **93.42** | **87.01** |
-| `src/app.ts` | 97.56 | 100 | 100 | 97.56 |
+| **All files** | **88.01** | **79.23** | **93.97** | **88.01** |
+| `src/app.ts` | 100 | 57.14 | 100 | 100 |
 | `src/config/env.ts` | 100 | 100 | 100 | 100 |
-| `src/db/database.ts` | 90.47 | 75.00 | 100 | 90.47 |
+| `src/db/database.ts` | 88.00 | 70.00 | 100 | 88.00 |
 | `src/domain/errors.ts` | 100 | 100 | 100 | 100 |
-| `src/middleware/` | 77.77 | 68.75 | 100 | 77.77 |
+| `src/middleware/` | 88.02 | 76.47 | 100 | 88.02 |
 | `src/repositories/` | 92.51 | 84.48 | 86.36 | 92.51 |
-| `src/routes/` | 88.23 | 73.68 | 100 | 88.23 |
-| `src/services/` | 88.66 | 81.20 | 96.87 | 88.66 |
+| `src/routes/` | 88.81 | 73.68 | 100 | 88.81 |
+| `src/services/` | 88.80 | 81.33 | 96.87 | 88.80 |
 
 ---
 

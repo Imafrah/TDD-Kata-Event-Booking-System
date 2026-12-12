@@ -75,6 +75,18 @@ export class AppDatabase {
       CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
       CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
       CREATE INDEX IF NOT EXISTS idx_bookings_user_booked ON bookings(user_id, booked_at DESC);
+
+      CREATE TABLE IF NOT EXISTS idempotency_keys (
+        user_id TEXT NOT NULL,
+        method TEXT NOT NULL,
+        path TEXT NOT NULL,
+        idempotency_key TEXT NOT NULL,
+        request_hash TEXT NOT NULL,
+        status_code INTEGER NOT NULL,
+        response_body TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, method, path, idempotency_key)
+      );
     `);
   }
 
@@ -91,6 +103,18 @@ export class AppDatabase {
     } catch (error) {
       this.db.exec('ROLLBACK');
       throw error;
+    }
+  }
+
+  /**
+   * Verifies active SQLite query responsiveness for readiness probes.
+   */
+  public ping(): boolean {
+    try {
+      const row = this.db.prepare('SELECT 1 AS ok').get() as { ok: number } | undefined;
+      return row?.ok === 1;
+    } catch {
+      return false;
     }
   }
 

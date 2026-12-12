@@ -19,7 +19,8 @@ function parseOptionalNumber(raw: unknown, fieldName: string): number | undefine
 export function createEventRoutes(
   eventService: EventService,
   bookingService: BookingService,
-  authenticate: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void
+  authenticate: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void,
+  idempotency: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void
 ): Router {
   const router = Router();
   router.use(authenticate);
@@ -81,7 +82,10 @@ export function createEventRoutes(
     }
   });
 
-  router.post('/:id/book', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  router.post(
+    '/:id/book',
+    idempotency,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.user) {
         throw new UnauthorizedError();

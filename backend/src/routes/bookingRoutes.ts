@@ -5,7 +5,8 @@ import { BookingService } from '../services/bookingService.js';
 
 export function createBookingRoutes(
   bookingService: BookingService,
-  authenticate: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void
+  authenticate: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void,
+  idempotency: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void
 ): Router {
   const router = Router();
   router.use(authenticate);
@@ -22,7 +23,10 @@ export function createBookingRoutes(
     }
   });
 
-  router.post('/:id/cancel', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  router.post(
+    '/:id/cancel',
+    idempotency,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.user) {
         throw new UnauthorizedError();

@@ -116,7 +116,11 @@ export const apiClient = {
   bookTickets(token: string, id: string, tickets: number): Promise<BookingItem> {
     return request<BookingItem>(
       `/events/${id}/book`,
-      { method: 'POST', body: JSON.stringify({ tickets }) },
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ tickets })
+      },
       token
     );
   },
@@ -126,6 +130,13 @@ export const apiClient = {
   },
 
   cancelBooking(token: string, bookingId: string): Promise<BookingItem> {
-    return request<BookingItem>(`/bookings/${bookingId}/cancel`, { method: 'POST' }, token);
+    return request<BookingItem>(
+      `/bookings/${bookingId}/cancel`,
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() }
+      },
+      token
+    );
   }
 };

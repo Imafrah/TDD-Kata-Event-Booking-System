@@ -6,7 +6,7 @@ A full-stack Event Ticket Booking System engineered with **Test-Driven Developme
 | --- | --- |
 | **Backend** | Node.js (TypeScript), Express 5, `node:sqlite` (WAL mode), JWT, `crypto.scrypt` |
 | **Frontend** | React 19, TypeScript, Vite 6, Tailwind CSS v4, React Router v7 |
-| **Testing** | Vitest, Supertest, React Testing Library, V8 Coverage (**43 / 43 tests passing**) |
+| **Testing** | Vitest, Supertest, React Testing Library, V8 Coverage (**46 / 46 tests passing**) |
 | **Workflow** | Strict Red-Green-Refactor Git history with AI co-authorship transparency |
 
 ---
@@ -59,8 +59,11 @@ flowchart LR
 - **Services (`backend/src/services`)**: Isolated business validation and orchestration (`AuthService`, `EventService`, `BookingService`) testable with in-memory repository doubles.
 - **Transport (`backend/src/routes`, `backend/src/middleware`)**: Thin Express routers protected by JWT verification and `requireAdmin` RBAC guards, plus centralized error serialization.
 
-### High-Concurrency & Performance Engineering
+### High-Concurrency & System Design Guarantees
 
+- **Idempotency Keys (`Idempotency-Key` Middleware)**: `POST /api/events/:id/book` and `POST /api/bookings/:id/cancel` persist `(user_id, method, path, idempotency_key, request_hash)` in SQLite. Retries with the same key and payload replay the cached `201`/`200` response (`X-Idempotent-Replay: true`) without deducting seats twice; reusing a key with a mismatched payload returns `409 Conflict`.
+- **Rate Limiting (`429 Too Many Requests`)**: Fixed-window rate limiters protect `/api/auth` (`AUTH_RATE_LIMIT_MAX`, default `60/min`) and `/api` (`API_RATE_LIMIT_MAX`, default `1000/min`), emitting standard `X-RateLimit-*` and `Retry-After` headers.
+- **Observability & Readiness Probes**: Every request receives an `X-Request-Id` correlation header. `GET /api/health` executes a live SQLite readiness probe (`SELECT 1`), and admin-only `GET /api/metrics` exposes request counts, status distributions, average latency, and cache hit/miss stats.
 - **SQLite WAL Concurrency Tuning (`backend/src/db/database.ts`)**: Configured with `journal_mode = WAL`, `busy_timeout = 5000`, `synchronous = NORMAL`, `cache_size = -64000` (64 MB), `temp_store = MEMORY`, `mmap_size = 268435456` (256 MB), and composite indexes on `(category, date_time)`, `(ticket_price)`, and `(user_id, booked_at DESC)`.
 - **Atomic Seat Transactions**: Booking (`createBookingAtomic`) and cancellation (`cancelBookingAtomic`) run inside `BEGIN IMMEDIATE` transactions to prevent overselling or double refunds under concurrent load.
 - **Bounded Read Cache**: `EventService` caches upcoming/search reads (`2000ms` TTL, max 200 entries) and invalidates immediately on every event or booking mutation.
@@ -104,6 +107,13 @@ flowchart LR
 | `POST` | `/api/events` | Admin | Create a new event (`201`) |
 | `PUT` | `/api/events/:id` | Admin | Update event details (`200`) |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event (`200`) |
+
+### Health & Observability
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Live SQLite readiness probe (`200 ok` / `503 degraded`) |
+| `GET` | `/api/metrics` | Admin | Request throughput, status counts, average latency, and cache hit/miss stats |
 
 ### Bookings (JWT Protected)
 
@@ -151,7 +161,10 @@ TDD-Kata-Event-booking-System/
 │   │   │   └── types.ts                      # Core entities & DTO interfaces
 │   │   ├── middleware/
 │   │   │   ├── authMiddleware.ts             # JWT verification & admin guard
-│   │   │   └── errorHandler.ts               # Centralized HTTP error serializer
+│   │   │   ├── errorHandler.ts               # Centralized HTTP error serializer
+│   │   │   ├── idempotencyMiddleware.ts      # Idempotency-Key deduplication & replay
+│   │   │   ├── observability.ts              # X-Request-Id & latency/status metrics
+│   │   │   └── rateLimiter.ts                # Windowed rate limiting (429 Retry-After)
 │   │   ├── repositories/
 │   │   │   ├── interfaces.ts                 # IUserRepository, IEventRepository, IBookingRepository
 │   │   │   ├── sqliteUserRepository.ts       # Prepared-statement user queries
@@ -176,7 +189,8 @@ TDD-Kata-Event-booking-System/
 │           ├── auth.test.ts
 │           ├── events.test.ts
 │           ├── bookings.test.ts
-│           └── concurrency.test.ts           # 50-race booking & 200-read burst tests
+│           ├── concurrency.test.ts           # 50-race booking & 200-read burst tests
+│           └── systemDesign.test.ts          # Idempotency, rate limit & observability tests
 └── frontend/
     ├── index.html
     ├── package.json
@@ -282,7 +296,7 @@ npm test
 npm run test:coverage
 ```
 
-- **Result**: **7 test files passed, 37 / 37 tests passed** (`87.01%` statement/line coverage, `93.42%` function coverage).
+- **Result**: **8 test files passed, 40 / 40 tests passed** (`88.01%` statement/line coverage, `93.97%` function coverage).
 - **Concurrency Verification**: `tests/integration/concurrency.test.ts` validates 50 simultaneous booking requests racing for 10 seats (`10` succeed, `40` rejected cleanly, `0` oversells in `309ms`), 200 concurrent event/search reads (`356ms`), and 20 concurrent `scrypt` registrations (`401ms`).
 
 ### Frontend Suite (`npm test`)
