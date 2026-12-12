@@ -6,23 +6,73 @@ A full-stack Event Ticket Booking System built using **Test-Driven Development (
 
 ## Project Overview
 
-TicketPulse allows users to browse upcoming live events, search and filter by multiple criteria, book tickets with atomic seat inventory protection, and manage or cancel eligible bookings. Administrators have dedicated controls to create, update, delete, and replenish seats for events.
+TicketPulse is a box-office event directory and seat-reservation platform. Members can browse upcoming live events, search and filter in real time across multiple criteria, book tickets with atomic seat inventory protection, and review or cancel eligible bookings. Administrators have a dedicated console to create, edit, delete, and replenish seats for events.
 
 ### Architecture & Design Highlights
 
 - **Layered Backend Architecture (SOLID)**:
   - **Domain (`backend/src/domain`)**: Core types and typed `AppError` hierarchy (`ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`).
-  - **Repositories (`backend/src/repositories`)**: Interface-driven (`IUserRepository`, `IEventRepository`, `IBookingRepository`) SQLite implementations using Node's built-in `node:sqlite` (`DatabaseSync`) with foreign keys and WAL mode enabled.
-  - **Services (`backend/src/services`)**: Pure business rule validation (`AuthService`, `EventService`, `BookingService`) decoupled from HTTP transport and storage details.
-  - **Routes & Middleware (`backend/src/routes`, `backend/src/middleware`)**: Thin Express routers protected by JWT authentication and `requireAdmin` role guards.
-- **Atomic SQLite Transactions**: Ticket reservations (`POST /api/events/:id/book`) and cancellations (`POST /api/bookings/:id/cancel`) execute inside `BEGIN IMMEDIATE` SQLite transactions so seats cannot be oversold or double-refunded.
-- **On-Disk Database Persistence**: Uses a real SQLite database file (`backend/data/event-booking.db`) in runtime and isolated temporary SQLite files on disk during integration tests.
+  - **Repositories (`backend/src/repositories`)**: Interface-driven (`IUserRepository`, `IEventRepository`, `IBookingRepository`) SQLite implementations using Node's built-in `node:sqlite` (`DatabaseSync`) with pre-compiled `StatementSync` prepared statements and `UPDATE ... RETURNING *`.
+  - **Services (`backend/src/services`)**: Business rule validation (`AuthService`, `EventService`, `BookingService`) decoupled from HTTP transport and storage details.
+  - **Routes & Middleware (`backend/src/routes`, `backend/src/middleware`)**: Express routers protected by JWT authentication and `requireAdmin` role guards.
+- **High-Concurrency & Performance**:
+  - **SQLite WAL Tuning**: Configured with `WAL` journal mode, `busy_timeout = 5000`, `synchronous = NORMAL`, `64 MB` page cache, `MEMORY` temp store, `256 MB` memory-mapped I/O, and composite search/booking indexes.
+  - **Atomic Transactions**: Ticket reservations (`POST /api/events/:id/book`) and cancellations (`POST /api/bookings/:id/cancel`) run inside `BEGIN IMMEDIATE` transactions so concurrent requests never oversell seats or double-refund bookings.
+  - **Read Cache with Instant Invalidation**: `EventService` caches upcoming/search queries (2s TTL, bounded to 200 entries) and invalidates immediately on any event or booking mutation.
+  - **Non-Blocking Auth & Transport**: Uses libuv worker-thread `crypto.scrypt` (`timingSafeEqual`, with `bcryptjs` fallback compatibility), `compression()` gzip responses, tuned HTTP Keep-Alive sockets, and an optional `node:cluster` multi-core entrypoint (`npm run start:cluster`).
+- **On-Disk Persistence**: Uses a real SQLite file (`backend/data/event-booking.db`) in runtime and isolated temporary SQLite files on disk during integration tests.
+
+### Business Rules Enforced
+
+- **Unique Event Code**: Case-insensitive uniqueness across create and update (`409 Conflict`).
+- **Ticket Count Validation**: Whole integer `>= 1` and `<= seatsAvailable`; invalid counts return `400 Bad Request` without modifying seat inventory.
+- **No Past-Event Bookings**: Events whose `dateTime` has already passed cannot be booked (`400 Bad Request`).
+- **Price Snapshot**: Each booking stores `totalPrice = ticketPrice * tickets` at the moment of booking, preserved even if an admin updates the event price later.
+- **Cancellation Rules**: Only the booking owner (`403 Forbidden` otherwise) can cancel before the event starts; restores seats atomically and rejects duplicate cancellations (`409 Conflict`).
+
+### Frontend Highlights
+
+- **Box-Office UI**: Built with React 19, TypeScript, and Tailwind CSS v4 using a warm paper-ink neutral palette (`DM Sans` + `IBM Plex Mono` with `tabular-nums`), perforated ticket-stub dividers, and quiet chrome.
+- **Live Search & Filtering**: Supports instant/debounced (`220ms`) filtering by event name, venue, category, price range, and timezone-aware local date range, plus `AbortController` cancellation for superseded in-flight requests.
+- **Role-Based Views**: Authentication (Sign In / Register + Demo User & Demo Admin quick-fill), Upcoming Events Dashboard, Booking Modal, My Bookings, and Admin Console.
+
+---
+
+## Project Structure
+
+```text
+TDD-Kata-Event-booking-System/
+├── backend/
+│   ├── src/
+│   │   ├── config/          # Environment loader
+│   │   ├── db/              # AppDatabase (SQLite WAL + schema) & seed script
+│   │   ├── domain/          # Types and typed AppError hierarchy
+│   │   ├── middleware/      # JWT auth, admin guard, centralized error handler
+│   │   ├── repositories/    # Interfaces & prepared-statement SQLite repositories
+│   │   ├── routes/          # Express routers (/auth, /events, /bookings)
+│   │   ├── services/        # AuthService, EventService (cached), BookingService
+│   │   ├── app.ts           # Express app factory with DI
+│   │   ├── server.ts        # Single-process HTTP server with Keep-Alive tuning
+│   │   └── cluster.ts       # Multi-core cluster bootstrap
+│   └── tests/
+│       ├── unit/            # Service unit tests
+│       └── integration/     # Supertest + SQLite tests (auth, events, bookings, concurrency)
+├── frontend/
+│   └── src/
+│       ├── api/             # Typed fetch client with AbortSignal support
+│       ├── components/      # Navbar, EventCard, BookModal (+ component tests)
+│       ├── context/         # AuthContext (JWT + user session persistence)
+│       ├── pages/           # AuthPage, EventsPage, MyBookingsPage, AdminPage (+ page tests)
+│       └── utils/           # Currency, date/time, and category formatters
+└── docs/
+    └── test-report.md       # Full test and V8 coverage report
+```
 
 ---
 
 ## Tech Stack
 
-- **Backend**: Node.js (v22+/v26 with `node:sqlite`), TypeScript, Express 5, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, Helmet, CORS
+- **Backend**: Node.js (v22.5+/v26 with `node:sqlite`), TypeScript, Express 5, `compression`, `jsonwebtoken`, `node:crypto` (`scrypt`) / `bcryptjs`, Helmet, CORS
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router v7, Lucide Icons
 - **Testing**: Vitest, Supertest, V8 Coverage, React Testing Library, JSDOM
 
@@ -36,7 +86,7 @@ TicketPulse allows users to browse upcoming live events, search and filter by mu
 
 ### Events (JWT Protected)
 - `GET /api/events` — List all upcoming events ordered chronologically
-- `GET /api/events/search` — Search upcoming events by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`
+- `GET /api/events/search` — Search upcoming events by `q`, `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`
 - `POST /api/events` — Create a new event (**Admin only**, unique `eventCode`)
 - `PUT /api/events/:id` — Update event details (**Admin only**, unique `eventCode`)
 - `DELETE /api/events/:id` — Delete an event (**Admin only**)
@@ -72,7 +122,7 @@ The backend API starts on `http://localhost:4000` and automatically initializes 
 To build and run in production mode:
 ```bash
 npm run build
-npm start          # Single-process HTTP server
+npm start              # Single-process HTTP server
 npm run start:cluster  # Multi-core cluster across all CPU cores
 ```
 
@@ -98,7 +148,7 @@ cd backend
 npm test
 npm run test:coverage
 ```
-**Observed results**: **7 test files passed, 37 tests passed** (`87.01%` statement/line coverage, `93.42%` function coverage), including concurrency and high-throughput burst tests.
+**Observed results**: **7 test files passed, 37 tests passed** (`87.01%` statement/line coverage, `93.42%` function coverage), including concurrent booking race tests (50 simultaneous requests for 10 seats with 0 oversells) and 200-request parallel read bursts.
 
 ### Frontend Tests
 ```bash
@@ -114,10 +164,10 @@ Full test details and coverage metrics are available in [docs/test-report.md](do
 ## Screenshots
 
 Run both servers locally (`http://localhost:5173`) to preview and capture screenshots of the live SPA in `docs/screenshots/`:
-1. **Authentication Page** — Sign In / Create Account with quick Demo User & Demo Admin fill buttons.
-2. **Upcoming Events Dashboard** — Event grid with multi-criteria search/filter bar, seat indicators, and disabled states for sold-out or started events.
+1. **Authentication Page** — Sign In / Create Account with Demo Member & Demo Admin quick-fill controls.
+2. **Upcoming Events Dashboard** — Event cards with perforated ticket stubs, live multi-criteria search/filter bar, seat counts, and disabled states for sold-out or started events.
 3. **Booking Modal** — Interactive ticket quantity selector with live total price calculation.
-4. **My Bookings Page** — Confirmed/cancelled booking cards with price-at-booking snapshot and Cancel action.
+4. **My Bookings Page** — Confirmed/cancelled booking stubs with price-at-booking snapshot and Cancel action.
 5. **Admin Console** — Create/update/delete events and replenish seat inventory.
 
 ---
@@ -128,10 +178,10 @@ Run both servers locally (`http://localhost:5173`) to preview and capture screen
 - **Google Antigravity (Gemini)**: Used as an AI pair-programming and engineering assistant throughout the assessment.
 
 ### How I Used AI
-- **Architecture & Domain Modeling**: Brainstormed the SOLID separation between repository interfaces (`IUserRepository`, `IEventRepository`, `IBookingRepository`), service-layer business rules, and Express route handlers, as well as leveraging SQLite `BEGIN IMMEDIATE` transactions for concurrency-safe seat booking and cancellation.
-- **TDD Workflow (Red-Green-Refactor)**: Generated unit tests (using in-memory repository doubles) and Supertest integration tests (against temporary on-disk SQLite databases) first, verified failing test runs, and then implemented the production code to turn each suite green before committing.
-- **Frontend Implementation**: Scaffolded the React + TypeScript + Tailwind CSS v4 SPA components (`AuthPage`, `EventsPage`, `BookModal`, `MyBookingsPage`, `AdminPage`) and React Testing Library component tests.
-- **Debugging & Verification**: Resolved TypeScript build configuration adjustments (`CommonJS` direct-execution checks in `seed.ts`, `vite/client` env typing) and aligned test assertions with domain error responses.
+- **Architecture & Domain Modeling**: Designed the SOLID separation between repository interfaces (`IUserRepository`, `IEventRepository`, `IBookingRepository`), service-layer business rules, and Express route handlers, using SQLite `BEGIN IMMEDIATE` transactions for atomic seat booking and cancellation.
+- **TDD Workflow (Red-Green-Refactor)**: Wrote failing unit tests (in-memory repository doubles) and Supertest integration tests (against temporary on-disk SQLite databases) first, verified Red test output, and then implemented production code to turn each module Green before committing.
+- **UI Redesign & Search Fix**: Diagnosed the search/filter UX and local timezone date-range edge case, added `AbortController` request cancellation and live debounced filtering, and applied the `unslop` design methodology to refine typography, spacing, warm paper-ink contrast, and ticket-stub card craft.
+- **Concurrency & Throughput Tuning**: Added SQLite WAL pragmas, prepared statement caching, bounded read caching with write invalidation, non-blocking `crypto.scrypt` hashing, gzip compression, multi-core cluster support, and concurrency/burst integration tests.
 
 ### Reflection on AI Impact
-Using AI significantly accelerated boilerplate creation across repository SQL mappings, React Tailwind UI styling, and comprehensive edge-case test coverage (such as testing fractional tickets, past-event cancellation blocks, double-cancellation prevention, and price-snapshot retention). Staying disciplined with Red-Green-Refactor commits and reviewing every business rule carefully ensured that AI speed translated into verifiable, clean, and maintainable code.
+Using AI significantly accelerated boilerplate setup, edge-case test generation (fractional tickets, past-event rejections, double-cancellation prevention, price-snapshot retention, and concurrent booking races), and iterative UI refinement. Maintaining strict Red-Green-Refactor Git commits and verifying every build, unit test, and integration test after each change ensured the final system remained clean, predictable, and verifiable.
