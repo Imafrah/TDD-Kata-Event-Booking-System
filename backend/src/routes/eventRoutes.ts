@@ -1,7 +1,8 @@
 import { NextFunction, Response, Router } from 'express';
-import { ValidationError } from '../domain/errors.js';
+import { UnauthorizedError, ValidationError } from '../domain/errors.js';
 import { EventSearchFilters } from '../domain/types.js';
 import { AuthenticatedRequest, requireAdmin } from '../middleware/authMiddleware.js';
+import { BookingService } from '../services/bookingService.js';
 import { EventService } from '../services/eventService.js';
 
 function parseOptionalNumber(raw: unknown, fieldName: string): number | undefined {
@@ -17,6 +18,7 @@ function parseOptionalNumber(raw: unknown, fieldName: string): number | undefine
 
 export function createEventRoutes(
   eventService: EventService,
+  bookingService: BookingService,
   authenticate: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void
 ): Router {
   const router = Router();
@@ -78,6 +80,35 @@ export function createEventRoutes(
       next(error);
     }
   });
+
+  router.post('/:id/book', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      const booking = await bookingService.bookTickets(
+        req.user.sub,
+        String(req.params.id),
+        req.body?.tickets
+      );
+      res.status(201).json(booking);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(
+    '/:id/add-seats',
+    requireAdmin,
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const updated = await bookingService.addSeats(String(req.params.id), req.body?.seats);
+        res.status(200).json(updated);
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
 
   return router;
 }
