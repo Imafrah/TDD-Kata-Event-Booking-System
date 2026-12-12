@@ -123,7 +123,15 @@ TDD-Kata-Event-booking-System/
 ├── .gitignore
 ├── README.md
 ├── docs/
+│   ├── screenshots/
+│   │   ├── auth.png                          # Authentication screen
+│   │   ├── events.png                        # Upcoming events & live filter dashboard
+│   │   ├── booking-modal.png                 # Ticket booking quantity modal
+│   │   ├── my-bookings.png                   # User bookings & cancellation passes
+│   │   └── admin.png                         # Admin event & seat management console
 │   └── test-report.md                        # Test execution & V8 coverage report
+├── prompts/
+│   └── antigravity-transcript.jsonl          # Unedited raw AI session history
 ├── backend/
 │   ├── .env.example                          # Sample environment variables
 │   ├── package.json
@@ -292,13 +300,20 @@ See [docs/test-report.md](docs/test-report.md) for the complete module-by-module
 
 ## 8. Screenshots
 
-Start both servers locally and visit `http://localhost:5173` to capture screenshots of each view in `docs/screenshots/`:
+### Authentication (Sign In & Create Account)
+![Authentication](docs/screenshots/auth.png)
 
-1. **Authentication** — Sign In / Create Account tabs with quick Demo Member and Demo Admin fill controls.
-2. **Upcoming Events Dashboard** — Live multi-criteria filter panel and perforated event ticket cards with seat indicators.
-3. **Booking Modal** — Interactive ticket stepper, live total price calculation, and confirmation flow.
-4. **My Bookings** — Confirmed and cancelled passes with price-at-booking totals and owner-only cancellation.
-5. **Admin Console** — Event creation/editing form and inventory ledger with inline seat replenishment and deletion.
+### Upcoming Events & Live Search Filter
+![Upcoming Events Dashboard](docs/screenshots/events.png)
+
+### Ticket Booking Modal
+![Booking Modal](docs/screenshots/booking-modal.png)
+
+### My Bookings & Cancellation
+![My Bookings](docs/screenshots/my-bookings.png)
+
+### Admin Console
+![Admin Console](docs/screenshots/admin.png)
 
 ---
 
