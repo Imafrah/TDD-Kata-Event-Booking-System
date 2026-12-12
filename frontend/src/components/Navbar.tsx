@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut, ShieldCheck, Ticket, User } from 'lucide-react';
+import { CalendarDays, LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -8,60 +8,74 @@ export function Navbar() {
   if (!user) return null;
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+    `flex h-9 items-center gap-2 rounded-[8px] px-3 text-[14px] font-medium transition-colors duration-150 ease-ui ${
       isActive
-        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
-        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+        ? 'bg-[#262421] text-[#efe9de] border border-[#efe9de]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+        : 'text-[#aaa398] hover:bg-[#1c1a18] hover:text-[#efe9de] border border-transparent'
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <NavLink to="/" className="flex items-center gap-2.5 text-white">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
-              <Ticket className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight">TicketPulse</span>
-              <span className="ml-2 hidden rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300 sm:inline">
-                Live
-              </span>
-            </div>
+    <header className="sticky top-0 z-30 border-b border-[#efe9de]/8 bg-[#12110f]">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-6 lg:px-8">
+        <div className="flex items-center gap-8">
+          <NavLink
+            to="/"
+            className="flex items-center gap-2.5 text-[#efe9de] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e86f3a]/60 rounded-[8px]"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+              className="text-[#e86f3a]"
+            >
+              <path
+                d="M2.5 5.5A1.5 1.5 0 0 1 4 4h12a1.5 1.5 0 0 1 1.5 1.5v2.25a2.25 2.25 0 0 0 0 4.5v2.25A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-2.25a2.25 2.25 0 0 0 0-4.5V5.5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M12.5 4.5v11"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeDasharray="2 2"
+              />
+            </svg>
+            <span className="text-[17px] font-medium tracking-tight">TicketPulse</span>
           </NavLink>
 
-          <nav className="flex items-center gap-1.5">
+          <nav className="flex items-center gap-1" aria-label="Primary">
             <NavLink to="/" end className={linkClass}>
-              <CalendarDays className="h-4 w-4" />
-              <span>Upcoming Events</span>
+              <CalendarDays className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
+              <span>Upcoming events</span>
             </NavLink>
             <NavLink to="/bookings" className={linkClass}>
-              <Ticket className="h-4 w-4" />
-              <span>My Bookings</span>
+              <Ticket className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
+              <span>My bookings</span>
             </NavLink>
             {user.role === 'admin' && (
               <NavLink to="/admin" className={linkClass}>
-                <ShieldCheck className="h-4 w-4" />
-                <span>Admin Console</span>
+                <ShieldCheck className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
+                <span>Admin console</span>
               </NavLink>
             )}
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5">
-            <User className="h-4 w-4 text-slate-400" />
-            <div className="text-xs leading-tight">
-              <p className="font-semibold text-slate-100">{user.name}</p>
-              <p className="text-[11px] uppercase tracking-wider text-indigo-400">{user.role}</p>
-            </div>
+        <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-2.5 text-[13px] sm:flex">
+            <span className="text-[#efe9de] font-medium">{user.name}</span>
+            <span className="rounded-[6px] border border-[#efe9de]/10 bg-[#1c1a18] px-2 py-0.5 font-mono text-[12px] text-[#aaa398]">
+              {user.role === 'admin' ? 'Admin' : 'Member'}
+            </span>
           </div>
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+            className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#efe9de]/10 bg-[#1c1a18] px-3 text-[13px] font-medium text-[#aaa398] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20 hover:text-[#efe9de]"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
             <span>Sign out</span>
           </button>
         </div>

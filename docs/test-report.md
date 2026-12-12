@@ -5,8 +5,8 @@
 | Suite | Framework | Test Files | Tests Passed | Status |
 | --- | --- | --- | --- | --- |
 | Backend (Unit & Integration) | Vitest + Supertest + SQLite | 6 | 34 / 34 | Passed |
-| Frontend (Component Tests) | Vitest + React Testing Library | 2 | 4 / 4 | Passed |
-| **Total** | | **8** | **38 / 38** | **Passed** |
+| Frontend (Component & Page Tests) | Vitest + React Testing Library | 3 | 6 / 6 | Passed |
+| **Total** | | **9** | **40 / 40** | **Passed** |
 
 ---
 
@@ -43,11 +43,12 @@
 ## Frontend Test Execution (`npm test`)
 
 ```text
- ✓ src/components/__tests__/EventCard.test.tsx (3 tests) 102ms
- ✓ src/components/__tests__/BookModal.test.tsx (1 test) 105ms
+ ✓ src/components/__tests__/EventCard.test.tsx (3 tests) 85ms
+ ✓ src/components/__tests__/BookModal.test.tsx (1 test) 93ms
+ ✓ src/pages/__tests__/EventsPage.test.tsx (2 tests) 999ms
 
- Test Files  2 passed (2)
-      Tests  4 passed (4)
+ Test Files  3 passed (3)
+      Tests  6 passed (6)
 ```
 
 ---

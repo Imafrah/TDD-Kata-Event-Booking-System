@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, Check, MapPin, Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -39,7 +39,7 @@ export function MyBookingsPage() {
     setNotice(null);
     try {
       await apiClient.cancelBooking(token, bookingId);
-      setNotice('Booking cancelled and seats returned to the event.');
+      setNotice('Booking cancelled and seats returned to inventory');
       await loadBookings();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to cancel booking');
@@ -49,27 +49,27 @@ export function MyBookingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-[1120px] px-6 py-8 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#efe9de]/8 pb-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            My Bookings
+          <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.02em] text-[#efe9de]">
+            My bookings
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Review your ticket reservations or cancel eligible bookings before an event starts.
+          <p className="mt-1.5 text-[14px] leading-[20px] text-[#aaa398]">
+            Reserved passes with locked booking prices and cancellation eligibility
           </p>
         </div>
         <Link
           to="/"
-          className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+          className="inline-flex h-9 items-center rounded-[8px] border border-[#efe9de]/10 bg-[#1c1a18] px-3.5 text-[13px] font-medium text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20"
         >
-          Browse Events
+          Browse events
         </Link>
       </div>
 
       {notice && (
-        <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-200">
-          <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+        <div className="mt-6 flex items-center gap-2.5 rounded-[10px] border border-[#4cc38a]/30 bg-[#4cc38a]/10 px-4 py-3 text-[14px] text-[#4cc38a]">
+          <Check className="h-4 w-4" strokeWidth={1.5} />
           <span>{notice}</span>
         </div>
       )}
@@ -77,7 +77,7 @@ export function MyBookingsPage() {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-5 py-3.5 text-sm text-rose-300"
+          className="mt-6 rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-[14px] text-[#e5484d]"
         >
           {error}
         </div>
@@ -89,16 +89,16 @@ export function MyBookingsPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-32 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
+                className="h-32 rounded-[12px] border border-[#efe9de]/6 bg-[#1c1a18]"
               />
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
-            <Ticket className="mx-auto h-10 w-10 text-slate-600" />
-            <p className="mt-3 text-lg font-semibold text-slate-200">No bookings yet</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Head over to Upcoming Events to reserve your first tickets.
+          <div className="rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] p-12 text-center">
+            <Ticket className="mx-auto h-5 w-5 text-[#8a847a]" strokeWidth={1.5} />
+            <p className="mt-3 text-[16px] font-medium text-[#efe9de]">No bookings recorded</p>
+            <p className="mt-1 text-[13px] text-[#8a847a]">
+              Reserve seats from the upcoming events schedule to see passes here
             </p>
           </div>
         ) : (
@@ -109,66 +109,71 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:flex-row sm:items-center"
+                className="grid overflow-hidden rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] sm:grid-cols-12"
               >
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">
+                <div className="p-5 sm:col-span-9">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono text-[12px] tabular-nums text-[#8a847a]">
                       {booking.event.eventCode}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                        booking.status === 'confirmed'
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-rose-500/15 text-rose-300'
+                      className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
+                        booking.status === 'confirmed' ? 'text-[#4cc38a]' : 'text-[#e5484d]'
                       }`}
                     >
-                      {booking.status === 'confirmed' ? (
-                        <CheckCircle2 className="h-3 w-3" />
-                      ) : (
-                        <XCircle className="h-3 w-3" />
-                      )}
-                      {booking.status}
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          booking.status === 'confirmed' ? 'bg-[#4cc38a]' : 'bg-[#e5484d]'
+                        }`}
+                      />
+                      <span>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-white">{booking.event.name}</h2>
+                  <h2 className="mt-2 text-[18px] leading-[24px] font-medium text-[#efe9de]">
+                    {booking.event.name}
+                  </h2>
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-300">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-indigo-400" />
+                  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px] text-[#aaa398]">
+                    <span className="inline-flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
                       {booking.event.venue}
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-indigo-400" />
+                    <span className="inline-flex items-center gap-2 tabular-nums">
+                      <Calendar className="h-4 w-4 text-[#8a847a]" strokeWidth={1.5} />
                       {formatDateTime(booking.event.dateTime)}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-400">
-                    Booked on {formatDateTime(booking.bookedAt)} &middot; {booking.tickets} ticket
-                    {booking.tickets > 1 ? 's' : ''} &middot; Total paid:{' '}
-                    <span className="font-semibold text-white">
-                      {formatCurrency(booking.totalPrice)}
-                    </span>
+                  <p className="mt-3 text-[12px] tabular-nums text-[#8a847a]">
+                    Booked {formatDateTime(booking.bookedAt)} · {booking.tickets}{' '}
+                    {booking.tickets === 1 ? 'ticket' : 'tickets'}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                {/* Perforated stub right panel */}
+                <div className="flex flex-row items-center justify-between border-t border-dashed border-[#efe9de]/12 p-5 sm:col-span-3 sm:flex-col sm:items-end sm:justify-between sm:border-l sm:border-t-0">
+                  <div className="sm:text-right">
+                    <p className="text-[12px] text-[#8a847a]">Total paid</p>
+                    <p className="mt-0.5 font-mono text-[20px] leading-[24px] font-medium tabular-nums text-[#efe9de]">
+                      {formatCurrency(booking.totalPrice)}
+                    </p>
+                  </div>
+
                   {canCancel ? (
                     <button
                       type="button"
                       disabled={cancellingId === booking.id}
                       onClick={() => handleCancel(booking.id)}
-                      className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                      className="h-9 rounded-[8px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-3.5 text-[13px] font-medium text-[#e5484d] transition-colors duration-150 ease-ui hover:bg-[#e5484d]/20 disabled:opacity-50"
                     >
-                      {cancellingId === booking.id ? 'Cancelling...' : 'Cancel'}
+                      {cancellingId === booking.id ? 'Cancelling' : 'Cancel'}
                     </button>
                   ) : (
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-[12px] text-[#8a847a]">
                       {booking.status === 'cancelled'
                         ? 'Cancelled'
-                        : 'Event already started'}
+                        : 'Event started'}
                     </span>
                   )}
                 </div>

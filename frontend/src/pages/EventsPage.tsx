@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Filter, RotateCcw, Search, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, RotateCcw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { BookModal } from '../components/BookModal';
@@ -17,6 +17,29 @@ const EMPTY_FILTERS: EventSearchParams = {
   maxPrice: ''
 };
 
+function buildApiSearchParams(filters: EventSearchParams): EventSearchParams {
+  const params: EventSearchParams = {};
+  if (filters.name?.trim()) params.name = filters.name.trim();
+  if (filters.venue?.trim()) params.venue = filters.venue.trim();
+  if (filters.category?.trim()) params.category = filters.category.trim();
+  if (filters.minPrice?.trim()) params.minPrice = filters.minPrice.trim();
+  if (filters.maxPrice?.trim()) params.maxPrice = filters.maxPrice.trim();
+
+  if (filters.startDate?.trim()) {
+    const start = new Date(`${filters.startDate.trim()}T00:00:00`);
+    if (!Number.isNaN(start.getTime())) {
+      params.startDate = start.toISOString();
+    }
+  }
+  if (filters.endDate?.trim()) {
+    const end = new Date(`${filters.endDate.trim()}T23:59:59.999`);
+    if (!Number.isNaN(end.getTime())) {
+      params.endDate = end.toISOString();
+    }
+  }
+  return params;
+}
+
 export function EventsPage() {
   const { token } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -25,6 +48,7 @@ export function EventsPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [bookingBanner, setBookingBanner] = useState<string | null>(null);
+  const hasMountedRef = useRef(false);
 
   const hasActiveFilters = Object.values(filters).some((v) => v && v.trim() !== '');
 
@@ -34,9 +58,10 @@ export function EventsPage() {
       setLoading(true);
       setError(null);
       try {
-        const anyFilter = Object.values(activeFilters).some((v) => v && v.trim() !== '');
+        const apiParams = buildApiSearchParams(activeFilters);
+        const anyFilter = Object.keys(apiParams).length > 0;
         const data = anyFilter
-          ? await apiClient.searchEvents(token, activeFilters)
+          ? await apiClient.searchEvents(token, apiParams)
           : await apiClient.getUpcomingEvents(token);
         setEvents(data);
       } catch (err) {
@@ -48,9 +73,22 @@ export function EventsPage() {
     [token]
   );
 
+  // Initial load
   useEffect(() => {
     fetchEvents(EMPTY_FILTERS);
   }, [fetchEvents]);
+
+  // Live debounced filtering whenever filter fields change
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      fetchEvents(filters);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [filters, fetchEvents]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +97,6 @@ export function EventsPage() {
 
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
-    fetchEvents(EMPTY_FILTERS);
   };
 
   const handleConfirmBooking = async (eventId: string, tickets: number) => {
@@ -67,82 +104,85 @@ export function EventsPage() {
     await apiClient.bookTickets(token, eventId, tickets);
     const bookedEvent = events.find((e) => e.id === eventId);
     setBookingBanner(
-      `Booked ${tickets} ticket${tickets > 1 ? 's' : ''} for ${bookedEvent?.name ?? 'event'}!`
+      `Reserved ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${bookedEvent?.name ?? 'event'}`
     );
     await fetchEvents(filters);
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Hero Banner */}
-      <section className="rounded-3xl border border-slate-800 bg-gradient-to-r from-indigo-950/90 via-slate-900 to-violet-950/80 p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Upcoming Live Experiences</span>
-            </div>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Discover &amp; Book Upcoming Events
-            </h1>
-            <p className="mt-1 text-sm text-slate-300">
-              Search by event name, venue, category, date range, or ticket budget.
-            </p>
-          </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/70 px-5 py-3">
-            <div>
-              <p className="text-xs text-slate-400">Showing Events</p>
-              <p className="text-2xl font-extrabold text-indigo-400">{events.length}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+  const inputClass =
+    'h-10 w-full rounded-[8px] border border-[#efe9de]/10 bg-[#12110f] px-3 text-[14px] text-[#efe9de] placeholder-[#8a847a] transition-colors duration-150 ease-ui focus:border-[#e86f3a] focus:outline-none';
 
-      {/* Search & Filter Panel */}
-      <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+  return (
+    <div className="mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#efe9de]/8 pb-6">
+        <div>
+          <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.02em] text-[#efe9de]">
+            Upcoming events
+          </h1>
+          <p className="mt-1.5 text-[14px] leading-[20px] text-[#aaa398]">
+            Browse scheduled dates and reserve seats directly from available box-office inventory
+          </p>
+        </div>
+
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono text-[28px] leading-none font-medium tabular-nums text-[#efe9de]">
+            {events.length}
+          </span>
+          <span className="text-[13px] text-[#8a847a]">
+            {events.length === 1 ? 'event listed' : 'events listed'}
+          </span>
+        </div>
+      </div>
+
+      {/* Filter ledger */}
+      <section className="mt-6 rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] p-5">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Filter className="h-4 w-4 text-indigo-400" />
-            <span>Search &amp; Filter Events</span>
-          </div>
+          <h2 className="text-[14px] font-medium text-[#efe9de]">Filter schedule</h2>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white"
+              className="inline-flex items-center gap-1.5 text-[13px] text-[#aaa398] transition-colors duration-150 ease-ui hover:text-[#efe9de]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset filters</span>
+              <RotateCcw className="h-3.5 w-3.5 text-[#8a847a]" strokeWidth={1.5} />
+              <span>Reset</span>
             </button>
           )}
         </div>
 
         <form onSubmit={handleSearch} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
-            type="text"
-            aria-label="Filter by event name"
-            placeholder="Event name (e.g. Symphony)"
-            value={filters.name ?? ''}
-            onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-          />
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#8a847a]"
+              strokeWidth={1.5}
+            />
+            <input
+              type="text"
+              aria-label="Filter by event name"
+              placeholder="Event name"
+              value={filters.name ?? ''}
+              onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
+              className={`${inputClass} pl-9`}
+            />
+          </div>
 
           <input
             type="text"
             aria-label="Filter by venue"
-            placeholder="Venue (e.g. Stadium)"
+            placeholder="Venue"
             value={filters.venue ?? ''}
             onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
 
           <select
             aria-label="Filter by category"
             value={filters.category ?? ''}
             onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             <option value="concert">Concert</option>
             <option value="conference">Conference</option>
             <option value="sports">Sports</option>
@@ -157,7 +197,7 @@ export function EventsPage() {
               placeholder="Min $"
               value={filters.minPrice ?? ''}
               onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={`${inputClass} font-mono tabular-nums`}
             />
             <input
               type="number"
@@ -166,55 +206,61 @@ export function EventsPage() {
               placeholder="Max $"
               value={filters.maxPrice ?? ''}
               onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-slate-400">From Date</label>
+            <label htmlFor="filter-start-date" className="mb-1 block text-[12px] text-[#8a847a]">
+              From date
+            </label>
             <input
+              id="filter-start-date"
               type="date"
               aria-label="Start date"
               value={filters.startDate ?? ''}
               onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className={`${inputClass} font-mono text-[13px]`}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-slate-400">To Date</label>
+            <label htmlFor="filter-end-date" className="mb-1 block text-[12px] text-[#8a847a]">
+              To date
+            </label>
             <input
+              id="filter-end-date"
               type="date"
               aria-label="End date"
               value={filters.endDate ?? ''}
               onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className={`${inputClass} font-mono text-[13px]`}
             />
           </div>
 
           <div className="flex items-end sm:col-span-2">
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-500"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-[#efe9de]/10 bg-[#262421] px-4 text-[14px] font-medium text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20"
             >
-              <Search className="h-4 w-4" />
-              <span>Apply Filters</span>
+              <Search className="h-4 w-4 text-[#aaa398]" strokeWidth={1.5} />
+              <span>Search</span>
             </button>
           </div>
         </form>
       </section>
 
       {bookingBanner && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-200">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#4cc38a]/30 bg-[#4cc38a]/10 px-4 py-3 text-[14px] text-[#4cc38a]">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+            <Check className="h-4 w-4" strokeWidth={1.5} />
             <span>{bookingBanner}</span>
           </div>
           <Link
             to="/bookings"
-            className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+            className="text-[13px] font-medium text-[#efe9de] underline underline-offset-4 hover:text-[#4cc38a]"
           >
-            View My Bookings &rarr;
+            View my bookings
           </Link>
         </div>
       )}
@@ -222,7 +268,7 @@ export function EventsPage() {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-5 py-3.5 text-sm text-rose-300"
+          className="mt-6 rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-[14px] text-[#e5484d]"
         >
           {error}
         </div>
@@ -231,23 +277,23 @@ export function EventsPage() {
       {/* Event Grid */}
       <section className="mt-8">
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
+                className="h-60 rounded-[12px] border border-[#efe9de]/6 bg-[#1c1a18]"
               />
             ))}
           </div>
         ) : events.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
-            <p className="text-lg font-semibold text-slate-200">No upcoming events found</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Try adjusting your search filters or check back soon for new events.
+          <div className="rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] p-12 text-center">
+            <p className="text-[16px] font-medium text-[#efe9de]">No upcoming events match</p>
+            <p className="mt-1 text-[13px] text-[#8a847a]">
+              Clear or adjust the filters above to see scheduled dates
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((evt) => (
               <EventCard key={evt.id} event={evt} onBookClick={setSelectedEvent} />
             ))}

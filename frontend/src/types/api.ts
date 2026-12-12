@@ -37,6 +37,7 @@ export interface EventPayload {
 }
 
 export interface EventSearchParams {
+  q?: string;
   name?: string;
   venue?: string;
   category?: string;

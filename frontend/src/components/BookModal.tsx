@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Minus, Plus, Ticket, X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 import { EventItem } from '../types/api';
 import { formatCurrency, formatDateTime } from '../utils/format';
 
@@ -40,51 +40,51 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-4">
+      <div className="w-full max-w-md rounded-[16px] border border-[#efe9de]/12 bg-[#1c1a18] shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+        <div className="flex items-start justify-between gap-4 p-6">
           <div>
-            <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-300">
+            <span className="font-mono text-[12px] tabular-nums text-[#e86f3a]">
               {event.eventCode}
             </span>
-            <h2 id="book-modal-title" className="mt-2 text-xl font-bold text-white">
+            <h2 id="book-modal-title" className="mt-1.5 text-[20px] leading-[26px] font-medium text-[#efe9de]">
               {event.name}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              {event.venue} &middot; {formatDateTime(event.dateTime)}
+            <p className="mt-1 text-[13px] leading-[20px] text-[#aaa398]">
+              {event.venue} · <span className="tabular-nums">{formatDateTime(event.dateTime)}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#8a847a] transition-colors duration-150 ease-ui hover:bg-[#262421] hover:text-[#efe9de]"
             aria-label="Close booking dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} className="border-t border-dashed border-[#efe9de]/12 p-6 space-y-5">
           <div>
             <label
               htmlFor="ticket-count"
-              className="block text-sm font-medium text-slate-300"
+              className="block text-[13px] font-medium text-[#aaa398]"
             >
-              Number of Tickets ({maxSeats} available)
+              Ticket quantity ({maxSeats} available)
             </label>
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-2.5 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
                 disabled={tickets <= 1}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-white hover:bg-slate-700 disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#efe9de]/10 bg-[#262421] text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20 disabled:opacity-40"
                 aria-label="Decrease tickets"
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-4 w-4" strokeWidth={1.5} />
               </button>
               <input
                 id="ticket-count"
@@ -99,52 +99,56 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                     setTickets(Math.max(1, Math.min(maxSeats, val)));
                   }
                 }}
-                className="h-10 w-24 rounded-xl border border-slate-700 bg-slate-950 text-center text-base font-bold text-white focus:border-indigo-500 focus:outline-none"
+                className="h-10 w-24 rounded-[8px] border border-[#efe9de]/10 bg-[#12110f] text-center font-mono text-[15px] font-medium tabular-nums text-[#efe9de] focus:border-[#e86f3a] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setTickets((prev) => Math.min(maxSeats, prev + 1))}
                 disabled={tickets >= maxSeats}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-white hover:bg-slate-700 disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#efe9de]/10 bg-[#262421] text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20 disabled:opacity-40"
                 aria-label="Increase tickets"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div className="flex items-center justify-between text-sm text-slate-400">
+          <div className="rounded-[10px] border border-[#efe9de]/8 bg-[#161513] p-4">
+            <div className="flex items-center justify-between text-[13px] text-[#aaa398]">
               <span>Price per ticket</span>
-              <span>{formatCurrency(event.ticketPrice)}</span>
+              <span className="font-mono tabular-nums">{formatCurrency(event.ticketPrice)}</span>
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-base font-bold text-white">
-              <span>Total Price</span>
-              <span className="text-indigo-400">{formatCurrency(totalPrice)}</span>
+            <div className="mt-2.5 flex items-center justify-between border-t border-[#efe9de]/8 pt-2.5 text-[15px] font-medium text-[#efe9de]">
+              <span>Total</span>
+              <span className="font-mono text-[18px] tabular-nums text-[#e86f3a]">
+                {formatCurrency(totalPrice)}
+              </span>
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
+            <div
+              role="alert"
+              className="rounded-[8px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-3.5 py-2.5 text-[13px] text-[#e5484d]"
+            >
               {error}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+              className="h-10 rounded-[8px] border border-[#efe9de]/10 bg-[#262421] px-4 text-[14px] font-medium text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 disabled:opacity-50"
+              className="h-10 rounded-[8px] bg-[#efe9de] px-5 text-[14px] font-medium text-[#161513] transition-colors duration-150 ease-ui hover:bg-[#e4ddd0] active:scale-[0.98] disabled:opacity-50"
             >
-              <Ticket className="h-4 w-4" />
-              <span>{submitting ? 'Booking...' : 'Confirm Booking'}</span>
+              {submitting ? 'Confirming' : 'Confirm booking'}
             </button>
           </div>
         </form>

@@ -1,7 +1,9 @@
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD'
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   }).format(amount);
 }
 
@@ -27,16 +29,18 @@ export function toLocalDateTimeInputValue(iso: string): string {
   )}:${pad(date.getMinutes())}`;
 }
 
-const CATEGORY_STYLES: Record<string, string> = {
-  concert: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
-  conference: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  sports: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  theatre: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+const CATEGORY_DOTS: Record<string, string> = {
+  concert: 'bg-[#e86f3a]',
+  conference: 'bg-[#6ba4d9]',
+  sports: 'bg-[#4cc38a]',
+  theatre: 'bg-[#d6a34a]'
 };
 
-export function getCategoryBadgeStyle(category: string): string {
-  return (
-    CATEGORY_STYLES[category.toLowerCase()] ??
-    'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-  );
+export function getCategoryDotClass(category: string): string {
+  return CATEGORY_DOTS[category.toLowerCase()] ?? 'bg-[#aaa398]';
+}
+
+export function formatCategoryLabel(category: string): string {
+  if (!category) return '';
+  return category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
 }

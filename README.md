@@ -104,7 +104,7 @@ npm run test:coverage
 cd frontend
 npm test
 ```
-**Observed results**: **2 test files passed, 4 tests passed**.
+**Observed results**: **3 test files passed, 6 tests passed**.
 
 Full test details and coverage metrics are available in [docs/test-report.md](docs/test-report.md).
 
