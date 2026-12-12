@@ -29,15 +29,15 @@ export function toLocalDateTimeInputValue(iso: string): string {
   )}:${pad(date.getMinutes())}`;
 }
 
-const CATEGORY_DOTS: Record<string, string> = {
-  concert: 'bg-[#ff5400]',
-  conference: 'bg-[#000000]',
-  sports: 'bg-[#16a34a]',
-  theatre: 'bg-[#b45309]'
+const CATEGORY_BADGES: Record<string, string> = {
+  concert: 'bg-[#ff7e00] text-[#16110a]',
+  conference: 'bg-[#b6fe00] text-[#16110a]',
+  sports: 'bg-[#fcd805] text-[#16110a]',
+  theatre: 'bg-[#fff1a2] text-[#16110a]'
 };
 
-export function getCategoryDotClass(category: string): string {
-  return CATEGORY_DOTS[category.toLowerCase()] ?? 'bg-black/50';
+export function getCategoryTagClass(category: string): string {
+  return CATEGORY_BADGES[category.toLowerCase()] ?? 'bg-[#fff1a2] text-[#16110a]';
 }
 
 export function formatCategoryLabel(category: string): string {

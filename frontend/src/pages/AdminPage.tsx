@@ -7,7 +7,7 @@ import {
   formatCategoryLabel,
   formatCurrency,
   formatDateTime,
-  getCategoryDotClass,
+  getCategoryTagClass,
   toLocalDateTimeInputValue
 } from '../utils/format';
 
@@ -62,8 +62,10 @@ export function AdminPage() {
   if (user?.role !== 'admin') {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
-        <h1 className="font-display text-[24px] font-bold text-black">Access restricted</h1>
-        <p className="mt-2 text-[14px] text-black/65">
+        <h1 className="font-heading text-[32px] font-bold uppercase text-[#fff8e7]">
+          Access restricted
+        </h1>
+        <p className="mt-2 text-[14px] text-[#fff1a2]/80">
           Administrator permissions are required to manage events and seat inventory
         </p>
       </div>
@@ -156,28 +158,31 @@ export function AdminPage() {
   };
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-[8px] border border-black/20 bg-white px-3 text-[14px] text-black placeholder-black/40 focus:border-[#ff5400] focus:outline-none';
+    'mt-1.5 h-10 w-full rounded-[8px] border-2 border-[#16110a] bg-white px-3 text-[14px] text-[#16110a] placeholder-[#16110a]/40 focus:bg-[#fff1a2]/40 focus:outline-none';
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
-      <div className="border-b border-black/15 pb-6">
-        <h1 className="font-display text-[36px] leading-[40px] font-bold tracking-[-0.02em] text-black">
+      <div className="border-b-2 border-[#b6fe00]/25 pb-6">
+        <p className="font-note -rotate-1 text-[18px] text-[#b6fe00]">
+          inventory and listings
+        </p>
+        <h1 className="font-heading mt-1 text-[48px] leading-[46px] font-extrabold tracking-[-0.02em] uppercase text-[#fff8e7]">
           Admin console
         </h1>
-        <p className="mt-2 text-[14px] leading-[20px] text-black/65">
+        <p className="mt-2 text-[14px] leading-[20px] text-[#fff1a2]/85">
           Create listings, edit event details, remove events, and replenish seat allocations
         </p>
       </div>
 
       {notice && (
-        <div className="mt-6 rounded-[10px] border border-black bg-[#f9e2e1] px-4 py-3 text-[14px] font-medium text-black">
+        <div className="mt-6 rounded-[10px] border-2 border-[#16110a] bg-[#b6fe00] px-4 py-3 text-[14px] font-semibold text-[#16110a] shadow-[3px_3px_0_#16110a]">
           {notice}
         </div>
       )}
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-[10px] border border-[#dc2626] bg-[#f9e2e1] px-4 py-3 text-[14px] text-[#991b1b]"
+          className="mt-6 rounded-[10px] border-2 border-[#16110a] bg-[#ff7e00] px-4 py-3 text-[14px] font-semibold text-[#16110a]"
         >
           {error}
         </div>
@@ -188,15 +193,15 @@ export function AdminPage() {
         <section className="lg:col-span-4">
           <form
             onSubmit={handleSubmit}
-            className="rounded-[12px] border border-black/15 bg-[#f8eee8] p-6"
+            className="rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-6 text-[#16110a] shadow-[4px_4px_0_#16110a]"
           >
-            <h2 className="font-display text-[18px] font-semibold text-black">
+            <h2 className="font-heading text-[26px] leading-none font-bold uppercase text-[#16110a]">
               {editingId ? 'Update event' : 'Add event'}
             </h2>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="block text-[13px] font-medium text-black/75">Event code</label>
+                <label className="block text-[13px] font-semibold text-[#16110a]">Event code</label>
                 <input
                   type="text"
                   required
@@ -208,7 +213,7 @@ export function AdminPage() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-black/75">Event name</label>
+                <label className="block text-[13px] font-semibold text-[#16110a]">Event name</label>
                 <input
                   type="text"
                   required
@@ -220,7 +225,7 @@ export function AdminPage() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-black/75">Venue</label>
+                <label className="block text-[13px] font-semibold text-[#16110a]">Venue</label>
                 <input
                   type="text"
                   required
@@ -233,7 +238,7 @@ export function AdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[13px] font-medium text-black/75">Category</label>
+                  <label className="block text-[13px] font-semibold text-[#16110a]">Category</label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
@@ -247,7 +252,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-black/75">Ticket price ($)</label>
+                  <label className="block text-[13px] font-semibold text-[#16110a]">Ticket price ($)</label>
                   <input
                     type="number"
                     required
@@ -263,7 +268,7 @@ export function AdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[13px] font-medium text-black/75">Date and time</label>
+                  <label className="block text-[13px] font-semibold text-[#16110a]">Date and time</label>
                   <input
                     type="datetime-local"
                     required
@@ -274,7 +279,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-black/75">Seats available</label>
+                  <label className="block text-[13px] font-semibold text-[#16110a]">Seats available</label>
                   <input
                     type="number"
                     required
@@ -292,7 +297,7 @@ export function AdminPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-10 flex-1 rounded-[8px] border border-black bg-[#ff5400] text-[14px] font-medium text-black transition-colors duration-150 ease-ui hover:bg-black hover:text-[#fdf8f5] disabled:opacity-50"
+                  className="h-10 flex-1 rounded-[8px] border-2 border-[#16110a] bg-[#b6fe00] text-[14px] font-semibold text-[#16110a] shadow-[2px_2px_0_#16110a] transition-colors duration-150 ease-ui hover:bg-[#ff7e00] disabled:opacity-50"
                 >
                   {submitting
                     ? 'Saving'
@@ -307,7 +312,7 @@ export function AdminPage() {
                       setEditingId(null);
                       setForm(INITIAL_FORM);
                     }}
-                    className="h-10 rounded-[8px] border border-black/20 bg-white px-4 text-[14px] font-medium text-black hover:border-black"
+                    className="h-10 rounded-[8px] border-2 border-[#16110a] bg-white px-4 text-[14px] font-medium text-[#16110a] hover:bg-[#fff1a2]"
                   >
                     Cancel
                   </button>
@@ -319,47 +324,50 @@ export function AdminPage() {
 
         {/* Events Management Ledger */}
         <section className="lg:col-span-8">
-          <div className="rounded-[12px] border border-black/15 bg-[#f8eee8] p-6">
+          <div className="rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-6 text-[#16110a] shadow-[4px_4px_0_#16110a]">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-[18px] font-semibold text-black">Event inventory</h2>
-              <span className="font-mono text-[13px] tabular-nums text-black/60">
+              <h2 className="font-heading text-[26px] leading-none font-bold uppercase text-[#16110a]">
+                Event inventory
+              </h2>
+              <span className="rounded-[6px] border border-[#16110a] bg-[#fcd805] px-2.5 py-0.5 font-mono text-[12px] font-semibold tabular-nums text-[#16110a]">
                 {events.length} total
               </span>
             </div>
 
             {loading ? (
-              <p className="mt-6 text-[13px] text-black/60">Loading events</p>
+              <p className="mt-6 text-[13px] text-[#16110a]/65">Loading events</p>
             ) : events.length === 0 ? (
-              <p className="mt-6 text-[13px] text-black/60">No events created yet</p>
+              <p className="mt-6 text-[13px] text-[#16110a]/65">No events created yet</p>
             ) : (
-              <div className="mt-5 divide-y divide-black/10">
+              <div className="mt-5 divide-y-2 divide-dashed divide-[#16110a]/15">
                 {events.map((evt) => (
                   <div
                     key={evt.id}
                     className="flex flex-col justify-between gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                   >
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-[6px] border border-black/10 bg-[#fdf8f5] px-2 py-0.5 font-mono text-[12px] tabular-nums text-black/75">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-[6px] border border-[#16110a] bg-[#fcd805] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#16110a]">
                           {evt.eventCode}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[12px] text-black/70">
-                          <span
-                            className={`h-2 w-2 rounded-full ${getCategoryDotClass(evt.category)}`}
-                          />
+                        <span
+                          className={`rounded-[6px] border border-[#16110a] px-2 py-0.5 text-[11px] font-semibold ${getCategoryTagClass(
+                            evt.category
+                          )}`}
+                        >
                           {formatCategoryLabel(evt.category)}
                         </span>
                       </div>
-                      <h3 className="font-display text-[16px] font-semibold text-black">
+                      <h3 className="font-heading pt-1 text-[22px] leading-none font-bold uppercase text-[#16110a]">
                         {evt.name}
                       </h3>
-                      <p className="text-[13px] tabular-nums text-black/70">
+                      <p className="text-[13px] tabular-nums text-[#16110a]/75">
                         {evt.venue} · {formatDateTime(evt.dateTime)} ·{' '}
-                        <span className="font-mono font-medium text-black">
+                        <span className="font-mono font-semibold text-[#16110a]">
                           {formatCurrency(evt.ticketPrice)}
                         </span>
                       </p>
-                      <p className="font-mono text-[12px] font-medium tabular-nums text-[#15803d]">
+                      <p className="font-mono text-[12px] font-semibold tabular-nums text-[#034102]">
                         {evt.seatsAvailable} seats available
                       </p>
                     </div>
@@ -376,14 +384,14 @@ export function AdminPage() {
                           onChange={(e) =>
                             setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
                           }
-                          className="h-8 w-20 rounded-[6px] border border-black/20 bg-white px-2.5 font-mono text-[12px] tabular-nums text-black placeholder-black/40 focus:border-[#ff5400] focus:outline-none"
+                          className="h-8 w-20 rounded-[6px] border-2 border-[#16110a] bg-white px-2.5 font-mono text-[12px] tabular-nums text-[#16110a] placeholder-[#16110a]/40 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => handleAddSeats(evt.id)}
-                          className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-black/25 bg-[#fdf8f5] px-2.5 text-[12px] font-medium text-black transition-colors duration-150 ease-ui hover:border-black hover:bg-[#ff5400]"
+                          className="inline-flex h-8 items-center gap-1 rounded-[6px] border-2 border-[#16110a] bg-[#b6fe00] px-2.5 text-[12px] font-semibold text-[#16110a] transition-colors duration-150 ease-ui hover:bg-[#ff7e00]"
                         >
-                          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                           <span>Add seats</span>
                         </button>
                       </div>
@@ -391,18 +399,18 @@ export function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleStartEdit(evt)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-black/25 bg-[#fdf8f5] px-2.5 text-[12px] font-medium text-black transition-colors duration-150 ease-ui hover:border-black hover:bg-[#f9e2e1]"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border-2 border-[#16110a] bg-[#fff1a2] px-2.5 text-[12px] font-semibold text-[#16110a] transition-colors duration-150 ease-ui hover:bg-[#fcd805]"
                       >
-                        <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <Edit3 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Edit</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleDelete(evt)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#dc2626] bg-[#f9e2e1] px-2.5 text-[12px] font-medium text-[#991b1b] transition-colors duration-150 ease-ui hover:bg-[#dc2626] hover:text-white"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border-2 border-[#16110a] bg-[#ff7e00] px-2.5 text-[12px] font-semibold text-[#16110a] transition-colors duration-150 ease-ui hover:bg-[#16110a] hover:text-[#fff8e7]"
                       >
-                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Delete</span>
                       </button>
                     </div>

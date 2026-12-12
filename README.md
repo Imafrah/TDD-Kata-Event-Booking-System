@@ -32,7 +32,7 @@ TicketPulse is a box-office event directory and seat-reservation platform. Membe
 
 ### Frontend Highlights
 
-- **Editorial Box-Office UI**: Built with React 19, TypeScript, and Tailwind CSS v4 using a warm linen palette (`#fdf8f5`, `#f8eee8`, `#f9e2e1`), vibrant orange (`#ff5400`), stark black ink (`#000000`), and `Syne` + `Plus Jakarta Sans` + `IBM Plex Mono` (`tabular-nums`) typography with perforated ticket-stub dividers.
+- **Editorial Sticker-Book UI**: Built with React 19, TypeScript, and Tailwind CSS v4 inspired by `sweet-tape.com` — pairing deep forest green (`#013900`), acid lime (`#b6fe00`), safety orange (`#ff7e00`), sticker yellow (`#fcd805`), and warm cream (`#fff8e7`) surfaces with `Barlow Condensed` display headlines, `Inter Tight` UI copy, `Nothing You Could Do` handwritten notes, and `IBM Plex Mono` (`tabular-nums`) figures.
 - **Live Search & Filtering**: Supports instant/debounced (`220ms`) filtering by event name, venue, category, price range, and timezone-aware local date range, plus `AbortController` cancellation for superseded in-flight requests.
 - **Role-Based Views**: Authentication (Sign In / Register + Demo User & Demo Admin quick-fill), Upcoming Events Dashboard, Booking Modal, My Bookings, and Admin Console.
 

@@ -123,42 +123,52 @@ export function EventsPage() {
   };
 
   const inputClass =
-    'h-10 w-full rounded-[8px] border border-black/20 bg-white px-3 text-[14px] text-black placeholder-black/40 transition-colors duration-150 ease-ui focus:border-[#ff5400] focus:outline-none';
+    'h-10 w-full rounded-[8px] border-2 border-[#16110a] bg-white px-3 text-[14px] text-[#16110a] placeholder-[#16110a]/45 transition-colors duration-150 ease-ui focus:bg-[#fff1a2]/40 focus:outline-none';
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
-      {/* Bold editorial header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-black/15 pb-6">
+      {/* Condensed industrial stage header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#b6fe00]/25 pb-6">
         <div>
-          <h1 className="font-display text-[36px] leading-[40px] font-bold tracking-[-0.02em] text-black">
+          <p className="font-note -rotate-1 text-[18px] text-[#b6fe00]">
+            live box office schedule
+          </p>
+          <h1 className="font-heading mt-1 text-[48px] leading-[46px] font-extrabold tracking-[-0.02em] uppercase text-[#fff8e7]">
             Upcoming events
           </h1>
-          <p className="mt-2 text-[14px] leading-[20px] text-black/65">
-            Browse scheduled dates and reserve seats directly from available box-office inventory
+          <p className="mt-2 text-[14px] leading-[20px] text-[#fff1a2]/85">
+            Filter scheduled dates and reserve seats directly from available box-office inventory
           </p>
         </div>
 
-        <div className="flex items-baseline gap-2.5 rounded-[10px] border border-black bg-[#f9e2e1] px-4 py-2">
-          <span className="font-mono text-[24px] leading-none font-medium tabular-nums text-[#ff5400]">
+        <div className="flex items-baseline gap-2.5 rounded-[10px] border-2 border-[#16110a] bg-[#fcd805] px-4 py-2 text-[#16110a] shadow-[3px_3px_0_#16110a]">
+          <span className="font-mono text-[24px] leading-none font-semibold tabular-nums">
             {events.length}
           </span>
-          <span className="text-[13px] font-medium text-black">
+          <span className="text-[13px] font-semibold">
             {events.length === 1 ? 'event listed' : 'events listed'}
           </span>
         </div>
       </div>
 
-      {/* Filter ledger */}
-      <section className="mt-6 rounded-[12px] border border-black/15 bg-[#f8eee8] p-5">
+      {/* Tactile sticker filter panel */}
+      <section className="mt-6 rounded-[14px] border-2 border-[#16110a] bg-[#fff8e7] p-5 text-[#16110a] shadow-[4px_4px_0_#16110a]">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-[15px] font-semibold text-black">Filter schedule</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="font-heading text-[22px] leading-none font-bold uppercase text-[#16110a]">
+              Filter schedule
+            </h2>
+            <span className="font-note text-[15px] text-[#16110a]/70">
+              updates as you type
+            </span>
+          </div>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/70 transition-colors duration-150 ease-ui hover:text-[#ff5400]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#16110a] bg-[#fff1a2] px-2.5 py-1 text-[12px] font-semibold text-[#16110a] transition-colors duration-150 ease-ui hover:bg-[#ff7e00]"
             >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Reset</span>
             </button>
           )}
@@ -167,8 +177,8 @@ export function EventsPage() {
         <form onSubmit={handleSearch} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-black/45"
-              strokeWidth={1.5}
+              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#16110a]/50"
+              strokeWidth={1.75}
             />
             <input
               type="text"
@@ -224,7 +234,7 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-start-date" className="mb-1 block text-[12px] text-black/65">
+            <label htmlFor="filter-start-date" className="mb-1 block text-[12px] font-semibold text-[#16110a]/75">
               From date
             </label>
             <input
@@ -238,7 +248,7 @@ export function EventsPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-end-date" className="mb-1 block text-[12px] text-black/65">
+            <label htmlFor="filter-end-date" className="mb-1 block text-[12px] font-semibold text-[#16110a]/75">
               To date
             </label>
             <input
@@ -254,9 +264,9 @@ export function EventsPage() {
           <div className="flex items-end sm:col-span-2">
             <button
               type="submit"
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-black bg-black px-4 text-[14px] font-medium text-[#fdf8f5] transition-colors duration-150 ease-ui hover:bg-[#ff5400] hover:text-black"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border-2 border-[#16110a] bg-[#ff7e00] px-4 text-[14px] font-semibold text-[#16110a] shadow-[2px_2px_0_#16110a] transition-colors duration-150 ease-ui hover:bg-[#b6fe00]"
             >
-              <Search className="h-4 w-4" strokeWidth={1.5} />
+              <Search className="h-4 w-4" strokeWidth={1.75} />
               <span>Search</span>
             </button>
           </div>
@@ -264,16 +274,14 @@ export function EventsPage() {
       </section>
 
       {bookingBanner && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-black bg-[#f9e2e1] px-4 py-3 text-[14px] text-black">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border-2 border-[#16110a] bg-[#b6fe00] px-4 py-3 text-[14px] font-semibold text-[#16110a] shadow-[3px_3px_0_#16110a]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#ff5400]">
-              <Check className="h-3.5 w-3.5 text-black" strokeWidth={2} />
-            </span>
-            <span className="font-medium">{bookingBanner}</span>
+            <Check className="h-4 w-4" strokeWidth={2} />
+            <span>{bookingBanner}</span>
           </div>
           <Link
             to="/bookings"
-            className="text-[13px] font-medium text-black underline underline-offset-4 hover:text-[#ff5400]"
+            className="rounded-[6px] border border-[#16110a] bg-[#fff8e7] px-3 py-1 text-[12px] font-semibold text-[#16110a] hover:bg-[#fcd805]"
           >
             View my bookings
           </Link>
@@ -283,7 +291,7 @@ export function EventsPage() {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-[10px] border border-[#dc2626] bg-[#f9e2e1] px-4 py-3 text-[14px] text-[#991b1b]"
+          className="mt-6 rounded-[10px] border-2 border-[#16110a] bg-[#ff7e00] px-4 py-3 text-[14px] font-semibold text-[#16110a]"
         >
           {error}
         </div>
@@ -292,25 +300,25 @@ export function EventsPage() {
       {/* Event Grid */}
       <section className="mt-8">
         {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-60 rounded-[12px] border border-black/10 bg-[#f8eee8]"
+                className="h-60 rounded-[12px] border-2 border-[#16110a] bg-[#034102]"
               />
             ))}
           </div>
         ) : events.length === 0 ? (
-          <div className="rounded-[12px] border border-black/15 bg-[#f8eee8] p-12 text-center">
-            <p className="font-display text-[18px] font-semibold text-black">
+          <div className="rounded-[12px] border-2 border-[#16110a] bg-[#fff8e7] p-12 text-center text-[#16110a] shadow-[4px_4px_0_#16110a]">
+            <p className="font-heading text-[28px] font-bold uppercase">
               No upcoming events match
             </p>
-            <p className="mt-1 text-[13px] text-black/60">
+            <p className="mt-1 text-[13px] text-[#16110a]/70">
               Clear or adjust the filters above to see scheduled dates
             </p>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((evt) => (
               <EventCard key={evt.id} event={evt} onBookClick={setSelectedEvent} />
             ))}
