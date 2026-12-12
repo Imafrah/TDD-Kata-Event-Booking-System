@@ -185,3 +185,5 @@ Run both servers locally (`http://localhost:5173`) to preview and capture screen
 
 ### Reflection on AI Impact
 Using AI significantly accelerated boilerplate setup, edge-case test generation (fractional tickets, past-event rejections, double-cancellation prevention, price-snapshot retention, and concurrent booking races), and iterative UI refinement. Maintaining strict Red-Green-Refactor Git commits and verifying every build, unit test, and integration test after each change ensured the final system remained clean, predictable, and verifiable.
+#   T D D - K a t a - E v e n t - B o o k i n g - S y e t e m  
+ 
