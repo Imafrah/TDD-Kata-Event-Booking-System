@@ -120,31 +120,89 @@ flowchart LR
 
 ```text
 TDD-Kata-Event-booking-System/
+├── .gitignore
+├── README.md
+├── docs/
+│   └── test-report.md                        # Test execution & V8 coverage report
 ├── backend/
+│   ├── .env.example                          # Sample environment variables
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vitest.config.ts
 │   ├── src/
-│   │   ├── config/          # Environment configuration loader
-│   │   ├── db/              # AppDatabase (SQLite WAL + schema) & seed script
-│   │   ├── domain/          # Domain interfaces and AppError hierarchy
-│   │   ├── middleware/      # JWT authentication, admin guard, error handler
-│   │   ├── repositories/    # Repository interfaces & prepared-statement SQLite implementations
-│   │   ├── routes/          # Express routers (/api/auth, /api/events, /api/bookings)
-│   │   ├── services/        # AuthService, EventService (cached), BookingService
-│   │   ├── app.ts           # Express app factory with dependency injection
-│   │   ├── server.ts        # Single-process HTTP server with Keep-Alive tuning
-│   │   └── cluster.ts       # Multi-core cluster entrypoint
+│   │   ├── app.ts                            # Express app factory with DI
+│   │   ├── server.ts                         # Single-process HTTP server (Keep-Alive tuned)
+│   │   ├── cluster.ts                        # Multi-core cluster entrypoint
+│   │   ├── config/
+│   │   │   └── env.ts                        # Environment loader
+│   │   ├── db/
+│   │   │   ├── database.ts                   # SQLite WAL setup, indexes & transactions
+│   │   │   └── seed.ts                       # Idempotent demo users & sample events
+│   │   ├── domain/
+│   │   │   ├── errors.ts                     # Typed AppError hierarchy (400/401/403/404/409)
+│   │   │   └── types.ts                      # Core entities & DTO interfaces
+│   │   ├── middleware/
+│   │   │   ├── authMiddleware.ts             # JWT verification & admin guard
+│   │   │   └── errorHandler.ts               # Centralized HTTP error serializer
+│   │   ├── repositories/
+│   │   │   ├── interfaces.ts                 # IUserRepository, IEventRepository, IBookingRepository
+│   │   │   ├── sqliteUserRepository.ts       # Prepared-statement user queries
+│   │   │   ├── sqliteEventRepository.ts      # Event CRUD, search & atomic seat adjustment
+│   │   │   └── sqliteBookingRepository.ts    # Atomic booking & cancellation transactions
+│   │   ├── routes/
+│   │   │   ├── authRoutes.ts                 # /api/auth/* endpoints
+│   │   │   ├── eventRoutes.ts                # /api/events/* endpoints
+│   │   │   └── bookingRoutes.ts              # /api/bookings/* endpoints
+│   │   └── services/
+│   │       ├── authService.ts                # scrypt hashing, login & JWT service
+│   │       ├── eventService.ts               # Validation, search & bounded read cache
+│   │       └── bookingService.ts             # Booking, add-seats & cancellation logic
 │   └── tests/
-│       ├── helpers/         # Per-suite temporary on-disk SQLite test context
-│       ├── unit/            # Isolated service unit tests
-│       └── integration/     # Supertest + SQLite API & concurrency tests
-├── frontend/
-│   └── src/
-│       ├── api/             # Typed fetch client with AbortSignal cancellation
-│       ├── components/      # Navbar, EventCard, BookModal (+ component tests)
-│       ├── context/         # AuthContext (JWT & session storage)
-│       ├── pages/           # AuthPage, EventsPage, MyBookingsPage, AdminPage (+ page tests)
-│       └── utils/           # Currency, date/time, and category formatters
-└── docs/
-    └── test-report.md       # Detailed test execution & V8 coverage report
+│       ├── helpers/
+│       │   └── testContext.ts                # Per-suite temporary on-disk SQLite harness
+│       ├── unit/
+│       │   ├── authService.test.ts
+│       │   ├── eventService.test.ts
+│       │   └── bookingService.test.ts
+│       └── integration/
+│           ├── auth.test.ts
+│           ├── events.test.ts
+│           ├── bookings.test.ts
+│           └── concurrency.test.ts           # 50-race booking & 200-read burst tests
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── tsconfig.json
+    ├── vite.config.ts
+    └── src/
+        ├── App.tsx                           # Router & protected route shell
+        ├── main.tsx                          # React DOM entrypoint
+        ├── index.css                         # Tailwind v4 theme & typography tokens
+        ├── vite-env.d.ts
+        ├── api/
+        │   └── client.ts                     # Typed fetch client with AbortSignal support
+        ├── context/
+        │   └── AuthContext.tsx               # JWT session state & persistence
+        ├── types/
+        │   └── api.ts                        # Frontend API response & filter types
+        ├── utils/
+        │   └── format.ts                     # Currency, date/time & category formatters
+        ├── test/
+        │   └── setup.ts                      # Vitest + Jest DOM setup
+        ├── components/
+        │   ├── Navbar.tsx                    # Top navigation bar
+        │   ├── EventCard.tsx                 # Perforated event card with seat indicators
+        │   ├── BookModal.tsx                 # Ticket quantity & total price modal
+        │   └── __tests__/
+        │       ├── EventCard.test.tsx
+        │       └── BookModal.test.tsx
+        └── pages/
+            ├── AuthPage.tsx                  # Sign In / Create Account & demo quick-fill
+            ├── EventsPage.tsx                # Upcoming events & live debounced search
+            ├── MyBookingsPage.tsx            # User bookings & cancellation actions
+            ├── AdminPage.tsx                 # Admin event CRUD & seat management
+            └── __tests__/
+                └── EventsPage.test.tsx
 ```
 
 ---
