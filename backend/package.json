@@ -1,6 +1,9 @@
 {
   "name": "event-booking-backend",
   "version": "1.0.0",
+  "engines": {
+    "node": "24.x"
+  },
   "description": "RESTful API for Event Ticket Booking System built with TDD, TypeScript, Express, and SQLite",
   "main": "dist/server.js",
   "scripts": {

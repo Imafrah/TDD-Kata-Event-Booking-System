@@ -29,7 +29,12 @@ export function createApp(database: AppDatabase, customConfig?: Partial<AppConfi
 
   app.use(createRequestContextMiddleware(metrics));
   app.use(helmet());
-  app.use(cors({ origin: config.corsOrigin, credentials: true }));
+  app.use(
+    cors({
+      origin: config.corsOrigin === '*' ? true : config.corsOrigin,
+      credentials: true
+    })
+  );
   app.use(compression());
   app.use(express.json({ limit: '100kb' }));
 
