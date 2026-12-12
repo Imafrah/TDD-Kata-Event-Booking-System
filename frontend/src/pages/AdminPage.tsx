@@ -62,8 +62,8 @@ export function AdminPage() {
   if (user?.role !== 'admin') {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
-        <h1 className="text-[22px] font-medium text-[#efe9de]">Access restricted</h1>
-        <p className="mt-2 text-[14px] text-[#aaa398]">
+        <h1 className="font-display text-[24px] font-bold text-black">Access restricted</h1>
+        <p className="mt-2 text-[14px] text-black/65">
           Administrator permissions are required to manage events and seat inventory
         </p>
       </div>
@@ -156,28 +156,28 @@ export function AdminPage() {
   };
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-[8px] border border-[#efe9de]/10 bg-[#12110f] px-3 text-[14px] text-[#efe9de] placeholder-[#8a847a] focus:border-[#e86f3a] focus:outline-none';
+    'mt-1.5 h-10 w-full rounded-[8px] border border-black/20 bg-white px-3 text-[14px] text-black placeholder-black/40 focus:border-[#ff5400] focus:outline-none';
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
-      <div className="border-b border-[#efe9de]/8 pb-6">
-        <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.02em] text-[#efe9de]">
+      <div className="border-b border-black/15 pb-6">
+        <h1 className="font-display text-[36px] leading-[40px] font-bold tracking-[-0.02em] text-black">
           Admin console
         </h1>
-        <p className="mt-1.5 text-[14px] leading-[20px] text-[#aaa398]">
+        <p className="mt-2 text-[14px] leading-[20px] text-black/65">
           Create listings, edit event details, remove events, and replenish seat allocations
         </p>
       </div>
 
       {notice && (
-        <div className="mt-6 rounded-[10px] border border-[#4cc38a]/30 bg-[#4cc38a]/10 px-4 py-3 text-[14px] text-[#4cc38a]">
+        <div className="mt-6 rounded-[10px] border border-black bg-[#f9e2e1] px-4 py-3 text-[14px] font-medium text-black">
           {notice}
         </div>
       )}
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-[14px] text-[#e5484d]"
+          className="mt-6 rounded-[10px] border border-[#dc2626] bg-[#f9e2e1] px-4 py-3 text-[14px] text-[#991b1b]"
         >
           {error}
         </div>
@@ -188,15 +188,15 @@ export function AdminPage() {
         <section className="lg:col-span-4">
           <form
             onSubmit={handleSubmit}
-            className="rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] p-6"
+            className="rounded-[12px] border border-black/15 bg-[#f8eee8] p-6"
           >
-            <h2 className="text-[16px] font-medium text-[#efe9de]">
+            <h2 className="font-display text-[18px] font-semibold text-black">
               {editingId ? 'Update event' : 'Add event'}
             </h2>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="block text-[13px] text-[#aaa398]">Event code</label>
+                <label className="block text-[13px] font-medium text-black/75">Event code</label>
                 <input
                   type="text"
                   required
@@ -208,7 +208,7 @@ export function AdminPage() {
               </div>
 
               <div>
-                <label className="block text-[13px] text-[#aaa398]">Event name</label>
+                <label className="block text-[13px] font-medium text-black/75">Event name</label>
                 <input
                   type="text"
                   required
@@ -220,7 +220,7 @@ export function AdminPage() {
               </div>
 
               <div>
-                <label className="block text-[13px] text-[#aaa398]">Venue</label>
+                <label className="block text-[13px] font-medium text-black/75">Venue</label>
                 <input
                   type="text"
                   required
@@ -233,7 +233,7 @@ export function AdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[13px] text-[#aaa398]">Category</label>
+                  <label className="block text-[13px] font-medium text-black/75">Category</label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
@@ -247,7 +247,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] text-[#aaa398]">Ticket price ($)</label>
+                  <label className="block text-[13px] font-medium text-black/75">Ticket price ($)</label>
                   <input
                     type="number"
                     required
@@ -263,7 +263,7 @@ export function AdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[13px] text-[#aaa398]">Date and time</label>
+                  <label className="block text-[13px] font-medium text-black/75">Date and time</label>
                   <input
                     type="datetime-local"
                     required
@@ -274,7 +274,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] text-[#aaa398]">Seats available</label>
+                  <label className="block text-[13px] font-medium text-black/75">Seats available</label>
                   <input
                     type="number"
                     required
@@ -292,7 +292,7 @@ export function AdminPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-10 flex-1 rounded-[8px] bg-[#efe9de] text-[14px] font-medium text-[#161513] transition-colors duration-150 ease-ui hover:bg-[#e4ddd0] disabled:opacity-50"
+                  className="h-10 flex-1 rounded-[8px] border border-black bg-[#ff5400] text-[14px] font-medium text-black transition-colors duration-150 ease-ui hover:bg-black hover:text-[#fdf8f5] disabled:opacity-50"
                 >
                   {submitting
                     ? 'Saving'
@@ -307,7 +307,7 @@ export function AdminPage() {
                       setEditingId(null);
                       setForm(INITIAL_FORM);
                     }}
-                    className="h-10 rounded-[8px] border border-[#efe9de]/10 bg-[#262421] px-4 text-[14px] font-medium text-[#efe9de] hover:border-[#efe9de]/20"
+                    className="h-10 rounded-[8px] border border-black/20 bg-white px-4 text-[14px] font-medium text-black hover:border-black"
                   >
                     Cancel
                   </button>
@@ -319,20 +319,20 @@ export function AdminPage() {
 
         {/* Events Management Ledger */}
         <section className="lg:col-span-8">
-          <div className="rounded-[12px] border border-[#efe9de]/8 bg-[#1c1a18] p-6">
+          <div className="rounded-[12px] border border-black/15 bg-[#f8eee8] p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-[16px] font-medium text-[#efe9de]">Event inventory</h2>
-              <span className="font-mono text-[13px] tabular-nums text-[#8a847a]">
+              <h2 className="font-display text-[18px] font-semibold text-black">Event inventory</h2>
+              <span className="font-mono text-[13px] tabular-nums text-black/60">
                 {events.length} total
               </span>
             </div>
 
             {loading ? (
-              <p className="mt-6 text-[13px] text-[#8a847a]">Loading events</p>
+              <p className="mt-6 text-[13px] text-black/60">Loading events</p>
             ) : events.length === 0 ? (
-              <p className="mt-6 text-[13px] text-[#8a847a]">No events created yet</p>
+              <p className="mt-6 text-[13px] text-black/60">No events created yet</p>
             ) : (
-              <div className="mt-5 divide-y divide-[#efe9de]/8">
+              <div className="mt-5 divide-y divide-black/10">
                 {events.map((evt) => (
                   <div
                     key={evt.id}
@@ -340,24 +340,26 @@ export function AdminPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-mono text-[12px] tabular-nums text-[#8a847a]">
+                        <span className="rounded-[6px] border border-black/10 bg-[#fdf8f5] px-2 py-0.5 font-mono text-[12px] tabular-nums text-black/75">
                           {evt.eventCode}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[12px] text-[#aaa398]">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] text-black/70">
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${getCategoryDotClass(evt.category)}`}
+                            className={`h-2 w-2 rounded-full ${getCategoryDotClass(evt.category)}`}
                           />
                           {formatCategoryLabel(evt.category)}
                         </span>
                       </div>
-                      <h3 className="text-[15px] font-medium text-[#efe9de]">{evt.name}</h3>
-                      <p className="text-[13px] tabular-nums text-[#aaa398]">
+                      <h3 className="font-display text-[16px] font-semibold text-black">
+                        {evt.name}
+                      </h3>
+                      <p className="text-[13px] tabular-nums text-black/70">
                         {evt.venue} · {formatDateTime(evt.dateTime)} ·{' '}
-                        <span className="font-mono text-[#efe9de]">
+                        <span className="font-mono font-medium text-black">
                           {formatCurrency(evt.ticketPrice)}
                         </span>
                       </p>
-                      <p className="font-mono text-[12px] tabular-nums text-[#4cc38a]">
+                      <p className="font-mono text-[12px] font-medium tabular-nums text-[#15803d]">
                         {evt.seatsAvailable} seats available
                       </p>
                     </div>
@@ -374,14 +376,14 @@ export function AdminPage() {
                           onChange={(e) =>
                             setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
                           }
-                          className="h-8 w-20 rounded-[6px] border border-[#efe9de]/10 bg-[#12110f] px-2.5 font-mono text-[12px] tabular-nums text-[#efe9de] placeholder-[#8a847a] focus:border-[#e86f3a] focus:outline-none"
+                          className="h-8 w-20 rounded-[6px] border border-black/20 bg-white px-2.5 font-mono text-[12px] tabular-nums text-black placeholder-black/40 focus:border-[#ff5400] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => handleAddSeats(evt.id)}
-                          className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#efe9de]/10 bg-[#262421] px-2.5 text-[12px] font-medium text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20"
+                          className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-black/25 bg-[#fdf8f5] px-2.5 text-[12px] font-medium text-black transition-colors duration-150 ease-ui hover:border-black hover:bg-[#ff5400]"
                         >
-                          <Plus className="h-3.5 w-3.5 text-[#8a847a]" strokeWidth={1.5} />
+                          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           <span>Add seats</span>
                         </button>
                       </div>
@@ -389,16 +391,16 @@ export function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleStartEdit(evt)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#efe9de]/10 bg-[#262421] px-2.5 text-[12px] font-medium text-[#efe9de] transition-colors duration-150 ease-ui hover:border-[#efe9de]/20"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-black/25 bg-[#fdf8f5] px-2.5 text-[12px] font-medium text-black transition-colors duration-150 ease-ui hover:border-black hover:bg-[#f9e2e1]"
                       >
-                        <Edit3 className="h-3.5 w-3.5 text-[#8a847a]" strokeWidth={1.5} />
+                        <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>Edit</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleDelete(evt)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-2.5 text-[12px] font-medium text-[#e5484d] transition-colors duration-150 ease-ui hover:bg-[#e5484d]/20"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#dc2626] bg-[#f9e2e1] px-2.5 text-[12px] font-medium text-[#991b1b] transition-colors duration-150 ease-ui hover:bg-[#dc2626] hover:text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>Delete</span>

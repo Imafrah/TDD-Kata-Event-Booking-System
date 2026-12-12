@@ -30,14 +30,14 @@ export function toLocalDateTimeInputValue(iso: string): string {
 }
 
 const CATEGORY_DOTS: Record<string, string> = {
-  concert: 'bg-[#e86f3a]',
-  conference: 'bg-[#6ba4d9]',
-  sports: 'bg-[#4cc38a]',
-  theatre: 'bg-[#d6a34a]'
+  concert: 'bg-[#ff5400]',
+  conference: 'bg-[#000000]',
+  sports: 'bg-[#16a34a]',
+  theatre: 'bg-[#b45309]'
 };
 
 export function getCategoryDotClass(category: string): string {
-  return CATEGORY_DOTS[category.toLowerCase()] ?? 'bg-[#aaa398]';
+  return CATEGORY_DOTS[category.toLowerCase()] ?? 'bg-black/50';
 }
 
 export function formatCategoryLabel(category: string): string {

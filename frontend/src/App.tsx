@@ -14,7 +14,7 @@ function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen bg-[#161513] text-[#efe9de]">
+    <div className="min-h-screen bg-[#fdf8f5] text-black">
       <Navbar />
       <main>
         <Routes>
