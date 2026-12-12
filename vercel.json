@@ -4,7 +4,7 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "dist/vercelHandler.js",
+      "entrypoint": "src/vercelHandler.ts",
       "buildCommand": "npm run build"
     },
     "frontend": {

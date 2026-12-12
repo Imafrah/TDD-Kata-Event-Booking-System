@@ -1,4 +1,4 @@
-import { Express, Request, Response } from 'express';
+import express, { Express, Request, Response } from 'express';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { AppDatabase } from './db/database.js';
@@ -18,7 +18,14 @@ async function getServerlessApp(): Promise<Express> {
   return cachedAppPromise;
 }
 
-export default async function handler(req: Request, res: Response): Promise<void> {
-  const app = await getServerlessApp();
-  app(req, res);
-}
+const vercelApp = express();
+vercelApp.use(async (req: Request, res: Response, next) => {
+  try {
+    const app = await getServerlessApp();
+    app(req, res, next);
+  } catch (error) {
+    next(error);
+  }
+});
+
+export default vercelApp;
