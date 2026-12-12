@@ -61,12 +61,20 @@ export const apiClient = {
     });
   },
 
-  getUpcomingEvents(token: string, includePast = false): Promise<EventItem[]> {
+  getUpcomingEvents(
+    token: string,
+    includePast = false,
+    signal?: AbortSignal
+  ): Promise<EventItem[]> {
     const query = includePast ? '?includePast=true' : '';
-    return request<EventItem[]>(`/events${query}`, {}, token);
+    return request<EventItem[]>(`/events${query}`, { signal }, token);
   },
 
-  searchEvents(token: string, params: EventSearchParams): Promise<EventItem[]> {
+  searchEvents(
+    token: string,
+    params: EventSearchParams,
+    signal?: AbortSignal
+  ): Promise<EventItem[]> {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && String(value).trim() !== '') {
@@ -74,7 +82,7 @@ export const apiClient = {
       }
     });
     const qs = searchParams.toString();
-    return request<EventItem[]>(`/events/search${qs ? `?${qs}` : ''}`, {}, token);
+    return request<EventItem[]>(`/events/search${qs ? `?${qs}` : ''}`, { signal }, token);
   },
 
   createEvent(token: string, payload: EventPayload): Promise<EventItem> {

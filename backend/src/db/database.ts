@@ -3,8 +3,8 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 /**
- * Manages the SQLite file-based database connection, schema initialization,
- * and atomic transactions.
+ * Manages the SQLite file-based database connection, high-concurrency pragmas,
+ * schema initialization, and atomic transactions.
  */
 export class AppDatabase {
   public readonly db: DatabaseSync;
@@ -20,8 +20,14 @@ export class AppDatabase {
     }
 
     this.db = new DatabaseSync(dbPath);
+    // High-concurrency and throughput tuning for WAL mode
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec('PRAGMA journal_mode = WAL;');
+    this.db.exec('PRAGMA busy_timeout = 5000;');
+    this.db.exec('PRAGMA synchronous = NORMAL;');
+    this.db.exec('PRAGMA cache_size = -64000;');
+    this.db.exec('PRAGMA temp_store = MEMORY;');
+    this.db.exec('PRAGMA mmap_size = 268435456;');
     this.initializeSchema();
   }
 
@@ -51,6 +57,8 @@ export class AppDatabase {
 
       CREATE INDEX IF NOT EXISTS idx_events_date_time ON events(date_time);
       CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);
+      CREATE INDEX IF NOT EXISTS idx_events_category_date ON events(category, date_time);
+      CREATE INDEX IF NOT EXISTS idx_events_price ON events(ticket_price);
 
       CREATE TABLE IF NOT EXISTS bookings (
         id TEXT PRIMARY KEY,
@@ -66,6 +74,7 @@ export class AppDatabase {
 
       CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
       CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
+      CREATE INDEX IF NOT EXISTS idx_bookings_user_booked ON bookings(user_id, booked_at DESC);
     `);
   }
 

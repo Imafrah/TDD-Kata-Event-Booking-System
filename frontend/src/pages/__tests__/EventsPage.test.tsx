@@ -52,7 +52,7 @@ describe('EventsPage Search & Filter', () => {
     );
 
     await waitFor(() => {
-      expect(getSpy).toHaveBeenCalledWith('mock-jwt-token');
+      expect(getSpy).toHaveBeenCalledWith('mock-jwt-token', false, expect.any(AbortSignal));
     });
     expect(screen.getByText('Neon Horizons Live Tour')).toBeInTheDocument();
 
@@ -61,7 +61,11 @@ describe('EventsPage Search & Filter', () => {
     });
 
     await waitFor(() => {
-      expect(searchSpy).toHaveBeenCalledWith('mock-jwt-token', { category: 'concert' });
+      expect(searchSpy).toHaveBeenCalledWith(
+        'mock-jwt-token',
+        { category: 'concert' },
+        expect.any(AbortSignal)
+      );
     });
 
     fireEvent.change(screen.getByLabelText('Filter by event name'), {
@@ -69,10 +73,11 @@ describe('EventsPage Search & Filter', () => {
     });
 
     await waitFor(() => {
-      expect(searchSpy).toHaveBeenCalledWith('mock-jwt-token', {
-        name: 'Neon',
-        category: 'concert'
-      });
+      expect(searchSpy).toHaveBeenCalledWith(
+        'mock-jwt-token',
+        { name: 'Neon', category: 'concert' },
+        expect.any(AbortSignal)
+      );
     });
 
     fireEvent.click(screen.getByRole('button', { name: /reset/i }));
@@ -105,10 +110,14 @@ describe('EventsPage Search & Filter', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
     await waitFor(() => {
-      expect(searchSpy).toHaveBeenCalledWith('mock-jwt-token', {
-        startDate: new Date('2027-01-10T00:00:00').toISOString(),
-        endDate: new Date('2027-01-20T23:59:59.999').toISOString()
-      });
+      expect(searchSpy).toHaveBeenCalledWith(
+        'mock-jwt-token',
+        {
+          startDate: new Date('2027-01-10T00:00:00').toISOString(),
+          endDate: new Date('2027-01-20T23:59:59.999').toISOString()
+        },
+        expect.any(AbortSignal)
+      );
     });
   });
 });

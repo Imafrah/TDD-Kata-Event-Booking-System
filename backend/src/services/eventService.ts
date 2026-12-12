@@ -8,17 +8,42 @@ import {
 } from '../domain/types.js';
 import { IEventRepository } from '../repositories/interfaces.js';
 
+interface CacheEntry {
+  expiresAt: number;
+  events: Event[];
+}
+
+const CACHE_TTL_MS = 2000;
+const MAX_CACHE_ENTRIES = 200;
+
 /**
- * Encapsulates event catalog business rules, validation, and search logic.
+ * Encapsulates event catalog business rules, validation, search logic,
+ * and bounded read caching with immediate mutation invalidation.
  */
 export class EventService {
+  private readonly readCache = new Map<string, CacheEntry>();
+
   constructor(private readonly eventRepo: IEventRepository) {}
+
+  public invalidateCache(): void {
+    this.readCache.clear();
+  }
 
   async listUpcomingEvents(includePast = false): Promise<Event[]> {
     if (includePast) {
       return this.eventRepo.findAll();
     }
-    return this.eventRepo.findUpcoming(new Date().toISOString());
+
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const cached = this.getCached('upcoming', nowMs);
+    if (cached) {
+      return cached.filter((evt) => evt.dateTime > nowIso);
+    }
+
+    const events = await this.eventRepo.findUpcoming(nowIso);
+    this.setCached('upcoming', events, nowMs);
+    return events;
   }
 
   async getEventById(id: string): Promise<Event> {
@@ -67,7 +92,17 @@ export class EventService {
       throw new ValidationError('minPrice must be less than or equal to maxPrice');
     }
 
-    return this.eventRepo.searchUpcoming(normalized, new Date().toISOString());
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const cacheKey = `search:${JSON.stringify(normalized)}`;
+    const cached = this.getCached(cacheKey, nowMs);
+    if (cached) {
+      return cached.filter((evt) => evt.dateTime > nowIso);
+    }
+
+    const results = await this.eventRepo.searchUpcoming(normalized, nowIso);
+    this.setCached(cacheKey, results, nowMs);
+    return results;
   }
 
   async createEvent(input: CreateEventInput): Promise<Event> {
@@ -98,7 +133,9 @@ export class EventService {
       updatedAt: now
     };
 
-    return this.eventRepo.create(event);
+    const created = await this.eventRepo.create(event);
+    this.invalidateCache();
+    return created;
   }
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<Event> {
@@ -141,6 +178,7 @@ export class EventService {
     if (!updated) {
       throw new NotFoundError('Event not found');
     }
+    this.invalidateCache();
     return updated;
   }
 
@@ -149,6 +187,30 @@ export class EventService {
     if (!deleted) {
       throw new NotFoundError('Event not found');
     }
+    this.invalidateCache();
+  }
+
+  private getCached(key: string, nowMs: number): Event[] | null {
+    const entry = this.readCache.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt <= nowMs) {
+      this.readCache.delete(key);
+      return null;
+    }
+    return entry.events;
+  }
+
+  private setCached(key: string, events: Event[], nowMs: number): void {
+    if (this.readCache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = this.readCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.readCache.delete(oldestKey);
+      }
+    }
+    this.readCache.set(key, {
+      expiresAt: nowMs + CACHE_TTL_MS,
+      events
+    });
   }
 
   private requireNonEmptyString(value: unknown, fieldName: string): string {

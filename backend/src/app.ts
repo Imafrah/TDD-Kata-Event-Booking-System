@@ -1,4 +1,5 @@
 import express, { Express } from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
 import { AppConfig, loadConfig } from './config/env.js';
@@ -21,7 +22,8 @@ export function createApp(database: AppDatabase, customConfig?: Partial<AppConfi
 
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigin, credentials: true }));
-  app.use(express.json());
+  app.use(compression());
+  app.use(express.json({ limit: '100kb' }));
 
   const userRepo = new SqliteUserRepository(database);
   const eventRepo = new SqliteEventRepository(database);
@@ -29,7 +31,9 @@ export function createApp(database: AppDatabase, customConfig?: Partial<AppConfi
 
   const authService = new AuthService(userRepo, config.jwtSecret, config.jwtExpiresIn);
   const eventService = new EventService(eventRepo);
-  const bookingService = new BookingService(bookingRepo, eventRepo);
+  const bookingService = new BookingService(bookingRepo, eventRepo, () =>
+    eventService.invalidateCache()
+  );
   const authenticate = createAuthenticateMiddleware(authService);
 
   app.get('/api/health', (_req, res) => {

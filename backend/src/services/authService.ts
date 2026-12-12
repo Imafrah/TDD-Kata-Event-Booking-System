@@ -14,10 +14,20 @@ import {
 import { IUserRepository } from '../repositories/interfaces.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BCRYPT_SALT_ROUNDS = 10;
+const SCRYPT_KEY_LENGTH = 64;
+const SCRYPT_PREFIX = 'scrypt$';
+
+function scryptAsync(password: string, salt: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, SCRYPT_KEY_LENGTH, { N: 16384, r: 8, p: 1 }, (err, key) => {
+      if (err) reject(err);
+      else resolve(key);
+    });
+  });
+}
 
 /**
- * Handles user registration, credential verification, and JWT issuance/validation.
+ * Handles user registration, non-blocking credential verification, and JWT issuance/validation.
  */
 export class AuthService {
   constructor(
@@ -46,7 +56,7 @@ export class AuthService {
       throw new ConflictError('An account with this email already exists');
     }
 
-    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    const passwordHash = await this.hashPassword(password);
     const user = await this.userRepo.create({
       id: crypto.randomUUID(),
       name,
@@ -72,7 +82,7 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    const matches = await bcrypt.compare(password, user.passwordHash);
+    const matches = await this.verifyPassword(password, user.passwordHash);
     if (!matches) {
       throw new UnauthorizedError('Invalid email or password');
     }
@@ -95,7 +105,7 @@ export class AuthService {
       return this.toPublicUser(existing);
     }
 
-    const passwordHash = await bcrypt.hash(params.password, BCRYPT_SALT_ROUNDS);
+    const passwordHash = await this.hashPassword(params.password);
     const created = await this.userRepo.create({
       id: crypto.randomUUID(),
       name: params.name.trim(),
@@ -125,6 +135,30 @@ export class AuthService {
       }
       throw new UnauthorizedError('Invalid or expired authentication token');
     }
+  }
+
+  /**
+   * Uses Node's native libuv-backed scrypt so password hashing never blocks the main event loop.
+   */
+  private async hashPassword(password: string): Promise<string> {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = await scryptAsync(password, salt);
+    return `${SCRYPT_PREFIX}${salt}$${derived.toString('hex')}`;
+  }
+
+  private async verifyPassword(password: string, storedHash: string): Promise<boolean> {
+    if (storedHash.startsWith(SCRYPT_PREFIX)) {
+      const parts = storedHash.split('$');
+      if (parts.length !== 3) return false;
+      const [, salt, hexKey] = parts;
+      const expected = Buffer.from(hexKey, 'hex');
+      const actual = await scryptAsync(password, salt);
+      if (expected.length !== actual.length) return false;
+      return crypto.timingSafeEqual(expected, actual);
+    }
+
+    // Backwards compatibility with any existing bcrypt hashes
+    return bcrypt.compare(password, storedHash);
   }
 
   private buildAuthResult(user: User): AuthResult {

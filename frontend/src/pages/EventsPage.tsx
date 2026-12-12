@@ -49,33 +49,46 @@ export function EventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [bookingBanner, setBookingBanner] = useState<string | null>(null);
   const hasMountedRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const hasActiveFilters = Object.values(filters).some((v) => v && v.trim() !== '');
 
   const fetchEvents = useCallback(
     async (activeFilters: EventSearchParams) => {
       if (!token) return;
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
       setLoading(true);
       setError(null);
       try {
         const apiParams = buildApiSearchParams(activeFilters);
         const anyFilter = Object.keys(apiParams).length > 0;
         const data = anyFilter
-          ? await apiClient.searchEvents(token, apiParams)
-          : await apiClient.getUpcomingEvents(token);
+          ? await apiClient.searchEvents(token, apiParams, controller.signal)
+          : await apiClient.getUpcomingEvents(token, false, controller.signal);
         setEvents(data);
       } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
         setError(err instanceof Error ? err.message : 'Failed to load events');
       } finally {
-        setLoading(false);
+        if (abortControllerRef.current === controller) {
+          setLoading(false);
+        }
       }
     },
     [token]
   );
 
-  // Initial load
+  // Initial load & cleanup on unmount
   useEffect(() => {
     fetchEvents(EMPTY_FILTERS);
+    return () => {
+      abortControllerRef.current?.abort();
+    };
   }, [fetchEvents]);
 
   // Live debounced filtering whenever filter fields change

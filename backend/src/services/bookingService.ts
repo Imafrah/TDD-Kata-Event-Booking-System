@@ -9,19 +9,22 @@ import { IBookingRepository, IEventRepository } from '../repositories/interfaces
 export class BookingService {
   constructor(
     private readonly bookingRepo: IBookingRepository,
-    private readonly eventRepo: IEventRepository
+    private readonly eventRepo: IEventRepository,
+    private readonly onCatalogChange?: () => void
   ) {}
 
   async bookTickets(userId: string, eventId: string, tickets: unknown): Promise<Booking> {
     const count = this.requirePositiveWholeNumber(tickets, 'tickets');
 
-    return this.bookingRepo.createBookingAtomic({
+    const booking = await this.bookingRepo.createBookingAtomic({
       bookingId: crypto.randomUUID(),
       userId,
       eventId,
       tickets: count,
       nowIso: new Date().toISOString()
     });
+    this.onCatalogChange?.();
+    return booking;
   }
 
   async addSeats(eventId: string, seats: unknown): Promise<Event> {
@@ -30,6 +33,7 @@ export class BookingService {
     if (!updated) {
       throw new NotFoundError('Event not found');
     }
+    this.onCatalogChange?.();
     return updated;
   }
 
@@ -38,11 +42,13 @@ export class BookingService {
   }
 
   async cancelBooking(userId: string, bookingId: string): Promise<Booking> {
-    return this.bookingRepo.cancelBookingAtomic({
+    const cancelled = await this.bookingRepo.cancelBookingAtomic({
       bookingId,
       userId,
       nowIso: new Date().toISOString()
     });
+    this.onCatalogChange?.();
+    return cancelled;
   }
 
   private requirePositiveWholeNumber(value: unknown, fieldName: string): number {

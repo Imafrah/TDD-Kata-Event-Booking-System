@@ -1,3 +1,4 @@
+import { StatementSync } from 'node:sqlite';
 import { AppDatabase } from '../db/database.js';
 import {
   ConflictError,
@@ -35,28 +36,17 @@ interface EventBookingMetaRow {
 }
 
 export class SqliteBookingRepository implements IBookingRepository {
-  constructor(private readonly database: AppDatabase) {}
+  private readonly findByIdStmt: StatementSync;
+  private readonly findByUserIdStmt: StatementSync;
+  private readonly getEventMetaStmt: StatementSync;
+  private readonly decrementSeatsStmt: StatementSync;
+  private readonly insertBookingStmt: StatementSync;
+  private readonly cancelBookingStmt: StatementSync;
+  private readonly restoreSeatsStmt: StatementSync;
 
-  private mapRow(row: BookingRow): Booking {
-    return {
-      id: row.id,
-      userId: row.user_id,
-      eventId: row.event_id,
-      tickets: row.tickets,
-      totalPrice: row.total_price,
-      bookedAt: row.booked_at,
-      status: row.status as BookingStatus
-    };
-  }
-
-  async findById(id: string): Promise<Booking | null> {
-    const stmt = this.database.db.prepare('SELECT * FROM bookings WHERE id = ? LIMIT 1');
-    const row = stmt.get(id) as BookingRow | undefined;
-    return row ? this.mapRow(row) : null;
-  }
-
-  async findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]> {
-    const stmt = this.database.db.prepare(`
+  constructor(private readonly database: AppDatabase) {
+    this.findByIdStmt = this.database.db.prepare('SELECT * FROM bookings WHERE id = ? LIMIT 1');
+    this.findByUserIdStmt = this.database.db.prepare(`
       SELECT
         b.id,
         b.user_id,
@@ -76,7 +66,45 @@ export class SqliteBookingRepository implements IBookingRepository {
       WHERE b.user_id = ?
       ORDER BY b.booked_at DESC
     `);
-    const rows = stmt.all(userId) as unknown as BookingJoinRow[];
+    this.getEventMetaStmt = this.database.db.prepare(
+      'SELECT id, date_time, ticket_price, seats_available FROM events WHERE id = ? LIMIT 1'
+    );
+    this.decrementSeatsStmt = this.database.db.prepare(`
+      UPDATE events
+      SET seats_available = seats_available - ?, updated_at = ?
+      WHERE id = ? AND seats_available >= ?
+    `);
+    this.insertBookingStmt = this.database.db.prepare(`
+      INSERT INTO bookings (id, user_id, event_id, tickets, total_price, booked_at, status)
+      VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
+    `);
+    this.cancelBookingStmt = this.database.db.prepare(
+      "UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status = 'confirmed'"
+    );
+    this.restoreSeatsStmt = this.database.db.prepare(
+      'UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?'
+    );
+  }
+
+  private mapRow(row: BookingRow): Booking {
+    return {
+      id: row.id,
+      userId: row.user_id,
+      eventId: row.event_id,
+      tickets: row.tickets,
+      totalPrice: row.total_price,
+      bookedAt: row.booked_at,
+      status: row.status as BookingStatus
+    };
+  }
+
+  async findById(id: string): Promise<Booking | null> {
+    const row = this.findByIdStmt.get(id) as BookingRow | undefined;
+    return row ? this.mapRow(row) : null;
+  }
+
+  async findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]> {
+    const rows = this.findByUserIdStmt.all(userId) as unknown as BookingJoinRow[];
     return rows.map((row) => ({
       ...this.mapRow(row),
       event: {
@@ -99,10 +127,7 @@ export class SqliteBookingRepository implements IBookingRepository {
     nowIso: string;
   }): Promise<Booking> {
     return this.database.transaction(() => {
-      const eventStmt = this.database.db.prepare(
-        'SELECT id, date_time, ticket_price, seats_available FROM events WHERE id = ? LIMIT 1'
-      );
-      const event = eventStmt.get(params.eventId) as EventBookingMetaRow | undefined;
+      const event = this.getEventMetaStmt.get(params.eventId) as EventBookingMetaRow | undefined;
       if (!event) {
         throw new NotFoundError('Event not found');
       }
@@ -117,12 +142,7 @@ export class SqliteBookingRepository implements IBookingRepository {
         );
       }
 
-      const updateEventStmt = this.database.db.prepare(`
-        UPDATE events
-        SET seats_available = seats_available - ?, updated_at = ?
-        WHERE id = ? AND seats_available >= ?
-      `);
-      const updateResult = updateEventStmt.run(
+      const updateResult = this.decrementSeatsStmt.run(
         params.tickets,
         params.nowIso,
         params.eventId,
@@ -133,11 +153,7 @@ export class SqliteBookingRepository implements IBookingRepository {
       }
 
       const totalPrice = Number((event.ticket_price * params.tickets).toFixed(2));
-      const insertBookingStmt = this.database.db.prepare(`
-        INSERT INTO bookings (id, user_id, event_id, tickets, total_price, booked_at, status)
-        VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
-      `);
-      insertBookingStmt.run(
+      this.insertBookingStmt.run(
         params.bookingId,
         params.userId,
         params.eventId,
@@ -164,10 +180,7 @@ export class SqliteBookingRepository implements IBookingRepository {
     nowIso: string;
   }): Promise<Booking> {
     return this.database.transaction(() => {
-      const bookingStmt = this.database.db.prepare(
-        'SELECT * FROM bookings WHERE id = ? LIMIT 1'
-      );
-      const booking = bookingStmt.get(params.bookingId) as BookingRow | undefined;
+      const booking = this.findByIdStmt.get(params.bookingId) as BookingRow | undefined;
       if (!booking) {
         throw new NotFoundError('Booking not found');
       }
@@ -180,10 +193,7 @@ export class SqliteBookingRepository implements IBookingRepository {
         throw new ConflictError('Booking has already been cancelled');
       }
 
-      const eventStmt = this.database.db.prepare(
-        'SELECT id, date_time, ticket_price, seats_available FROM events WHERE id = ? LIMIT 1'
-      );
-      const event = eventStmt.get(booking.event_id) as EventBookingMetaRow | undefined;
+      const event = this.getEventMetaStmt.get(booking.event_id) as EventBookingMetaRow | undefined;
       if (!event) {
         throw new NotFoundError('Associated event not found');
       }
@@ -192,18 +202,12 @@ export class SqliteBookingRepository implements IBookingRepository {
         throw new ValidationError('Cannot cancel a booking after the event has started');
       }
 
-      const cancelStmt = this.database.db.prepare(
-        "UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status = 'confirmed'"
-      );
-      const cancelResult = cancelStmt.run(params.bookingId);
+      const cancelResult = this.cancelBookingStmt.run(params.bookingId);
       if (cancelResult.changes === 0) {
         throw new ConflictError('Booking has already been cancelled');
       }
 
-      const restoreSeatsStmt = this.database.db.prepare(
-        'UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?'
-      );
-      restoreSeatsStmt.run(booking.tickets, params.nowIso, booking.event_id);
+      this.restoreSeatsStmt.run(booking.tickets, params.nowIso, booking.event_id);
 
       return {
         ...this.mapRow(booking),

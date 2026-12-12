@@ -1,3 +1,4 @@
+import { StatementSync } from 'node:sqlite';
 import { AppDatabase } from '../db/database.js';
 import { User, UserRole } from '../domain/types.js';
 import { IUserRepository } from './interfaces.js';
@@ -12,7 +13,22 @@ interface UserRow {
 }
 
 export class SqliteUserRepository implements IUserRepository {
-  constructor(private readonly database: AppDatabase) {}
+  private readonly findByEmailStmt: StatementSync;
+  private readonly findByIdStmt: StatementSync;
+  private readonly insertUserStmt: StatementSync;
+
+  constructor(private readonly database: AppDatabase) {
+    this.findByEmailStmt = this.database.db.prepare(
+      'SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ? LIMIT 1'
+    );
+    this.findByIdStmt = this.database.db.prepare(
+      'SELECT id, name, email, password_hash, role, created_at FROM users WHERE id = ? LIMIT 1'
+    );
+    this.insertUserStmt = this.database.db.prepare(`
+      INSERT INTO users (id, name, email, password_hash, role, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+  }
 
   private mapRow(row: UserRow): User {
     return {
@@ -26,18 +42,12 @@ export class SqliteUserRepository implements IUserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const stmt = this.database.db.prepare(
-      'SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ? LIMIT 1'
-    );
-    const row = stmt.get(email.trim().toLowerCase()) as UserRow | undefined;
+    const row = this.findByEmailStmt.get(email.trim().toLowerCase()) as UserRow | undefined;
     return row ? this.mapRow(row) : null;
   }
 
   async findById(id: string): Promise<User | null> {
-    const stmt = this.database.db.prepare(
-      'SELECT id, name, email, password_hash, role, created_at FROM users WHERE id = ? LIMIT 1'
-    );
-    const row = stmt.get(id) as UserRow | undefined;
+    const row = this.findByIdStmt.get(id) as UserRow | undefined;
     return row ? this.mapRow(row) : null;
   }
 
@@ -49,14 +59,11 @@ export class SqliteUserRepository implements IUserRepository {
     role: UserRole;
     createdAt: string;
   }): Promise<User> {
-    const stmt = this.database.db.prepare(`
-      INSERT INTO users (id, name, email, password_hash, role, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    stmt.run(
+    const normalizedEmail = input.email.trim().toLowerCase();
+    this.insertUserStmt.run(
       input.id,
       input.name,
-      input.email.trim().toLowerCase(),
+      normalizedEmail,
       input.passwordHash,
       input.role,
       input.createdAt
@@ -65,7 +72,7 @@ export class SqliteUserRepository implements IUserRepository {
     return {
       id: input.id,
       name: input.name,
-      email: input.email.trim().toLowerCase(),
+      email: normalizedEmail,
       passwordHash: input.passwordHash,
       role: input.role,
       createdAt: input.createdAt

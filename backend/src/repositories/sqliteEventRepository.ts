@@ -1,3 +1,4 @@
+import { StatementSync } from 'node:sqlite';
 import { AppDatabase } from '../db/database.js';
 import { Event, EventSearchFilters, UpdateEventInput } from '../domain/types.js';
 import { IEventRepository } from './interfaces.js';
@@ -16,7 +17,33 @@ interface EventRow {
 }
 
 export class SqliteEventRepository implements IEventRepository {
-  constructor(private readonly database: AppDatabase) {}
+  private readonly findByIdStmt: StatementSync;
+  private readonly findByCodeStmt: StatementSync;
+  private readonly findUpcomingStmt: StatementSync;
+  private readonly findAllStmt: StatementSync;
+  private readonly insertEventStmt: StatementSync;
+  private readonly deleteEventStmt: StatementSync;
+  private readonly adjustSeatsStmt: StatementSync;
+
+  constructor(private readonly database: AppDatabase) {
+    this.findByIdStmt = this.database.db.prepare('SELECT * FROM events WHERE id = ? LIMIT 1');
+    this.findByCodeStmt = this.database.db.prepare(
+      'SELECT * FROM events WHERE event_code = ? COLLATE NOCASE LIMIT 1'
+    );
+    this.findUpcomingStmt = this.database.db.prepare(
+      'SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC'
+    );
+    this.findAllStmt = this.database.db.prepare('SELECT * FROM events ORDER BY date_time ASC');
+    this.insertEventStmt = this.database.db.prepare(`
+      INSERT INTO events (
+        id, event_code, name, venue, category, date_time, ticket_price, seats_available, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    this.deleteEventStmt = this.database.db.prepare('DELETE FROM events WHERE id = ?');
+    this.adjustSeatsStmt = this.database.db.prepare(
+      'UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ? AND seats_available + ? >= 0 RETURNING *'
+    );
+  }
 
   private mapRow(row: EventRow): Event {
     return {
@@ -34,30 +61,22 @@ export class SqliteEventRepository implements IEventRepository {
   }
 
   async findById(id: string): Promise<Event | null> {
-    const stmt = this.database.db.prepare('SELECT * FROM events WHERE id = ? LIMIT 1');
-    const row = stmt.get(id) as EventRow | undefined;
+    const row = this.findByIdStmt.get(id) as EventRow | undefined;
     return row ? this.mapRow(row) : null;
   }
 
   async findByCode(eventCode: string): Promise<Event | null> {
-    const stmt = this.database.db.prepare(
-      'SELECT * FROM events WHERE event_code = ? COLLATE NOCASE LIMIT 1'
-    );
-    const row = stmt.get(eventCode.trim()) as EventRow | undefined;
+    const row = this.findByCodeStmt.get(eventCode.trim()) as EventRow | undefined;
     return row ? this.mapRow(row) : null;
   }
 
   async findUpcoming(nowIso: string): Promise<Event[]> {
-    const stmt = this.database.db.prepare(
-      'SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC'
-    );
-    const rows = stmt.all(nowIso) as unknown as EventRow[];
+    const rows = this.findUpcomingStmt.all(nowIso) as unknown as EventRow[];
     return rows.map((row) => this.mapRow(row));
   }
 
   async findAll(): Promise<Event[]> {
-    const stmt = this.database.db.prepare('SELECT * FROM events ORDER BY date_time ASC');
-    const rows = stmt.all() as unknown as EventRow[];
+    const rows = this.findAllStmt.all() as unknown as EventRow[];
     return rows.map((row) => this.mapRow(row));
   }
 
@@ -115,12 +134,7 @@ export class SqliteEventRepository implements IEventRepository {
   }
 
   async create(event: Event): Promise<Event> {
-    const stmt = this.database.db.prepare(`
-      INSERT INTO events (
-        id, event_code, name, venue, category, date_time, ticket_price, seats_available, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    stmt.run(
+    this.insertEventStmt.run(
       event.id,
       event.eventCode,
       event.name,
@@ -161,30 +175,19 @@ export class SqliteEventRepository implements IEventRepository {
     params.push(updatedAt, id);
 
     const stmt = this.database.db.prepare(
-      `UPDATE events SET ${setClauses.join(', ')} WHERE id = ?`
+      `UPDATE events SET ${setClauses.join(', ')} WHERE id = ? RETURNING *`
     );
-    const result = stmt.run(...params);
-    if (result.changes === 0) {
-      return null;
-    }
-
-    return this.findById(id);
+    const row = stmt.get(...params) as EventRow | undefined;
+    return row ? this.mapRow(row) : null;
   }
 
   async delete(id: string): Promise<boolean> {
-    const stmt = this.database.db.prepare('DELETE FROM events WHERE id = ?');
-    const result = stmt.run(id);
+    const result = this.deleteEventStmt.run(id);
     return result.changes > 0;
   }
 
   async adjustSeats(id: string, delta: number, updatedAt: string): Promise<Event | null> {
-    const stmt = this.database.db.prepare(
-      'UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ? AND seats_available + ? >= 0'
-    );
-    const result = stmt.run(delta, updatedAt, id, delta);
-    if (result.changes === 0) {
-      return null;
-    }
-    return this.findById(id);
+    const row = this.adjustSeatsStmt.get(delta, updatedAt, id, delta) as EventRow | undefined;
+    return row ? this.mapRow(row) : null;
   }
 }

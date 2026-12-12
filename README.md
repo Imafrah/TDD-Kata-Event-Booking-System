@@ -72,7 +72,8 @@ The backend API starts on `http://localhost:4000` and automatically initializes 
 To build and run in production mode:
 ```bash
 npm run build
-npm start
+npm start          # Single-process HTTP server
+npm run start:cluster  # Multi-core cluster across all CPU cores
 ```
 
 ### 2. Frontend Setup
@@ -97,7 +98,7 @@ cd backend
 npm test
 npm run test:coverage
 ```
-**Observed results**: **6 test files passed, 34 tests passed** (`89.19%` statement/line coverage, `94.44%` function coverage).
+**Observed results**: **7 test files passed, 37 tests passed** (`87.01%` statement/line coverage, `93.42%` function coverage), including concurrency and high-throughput burst tests.
 
 ### Frontend Tests
 ```bash
