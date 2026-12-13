@@ -1,4 +1,4 @@
-import express, { Express, Request, Response } from 'express';
+import express, { Express, NextFunction, Request, Response } from 'express';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { AppDatabase } from './db/database.js';
@@ -13,18 +13,26 @@ async function getServerlessApp(): Promise<Express> {
       const database = new AppDatabase(config.dbPath);
       await seedInitialData(database, config);
       return createApp(database, config);
-    })();
+    })().catch((err) => {
+      cachedAppPromise = null;
+      throw err;
+    });
   }
   return cachedAppPromise;
 }
 
 const vercelApp = express();
-vercelApp.use(async (req: Request, res: Response, next) => {
+vercelApp.use(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const app = await getServerlessApp();
     app(req, res, next);
   } catch (error) {
-    next(error);
+    const message = error instanceof Error ? error.message : 'Server initialization failed';
+    console.error('Vercel handler initialization error:', error);
+    res.status(500).json({
+      error: message,
+      nodeVersion: process.version
+    });
   }
 });
 
