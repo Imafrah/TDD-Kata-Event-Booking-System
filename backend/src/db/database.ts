@@ -22,12 +22,16 @@ export class AppDatabase {
     this.db = new DatabaseSync(dbPath);
     // High-concurrency and throughput tuning for WAL mode
     this.db.exec('PRAGMA foreign_keys = ON;');
-    this.db.exec('PRAGMA journal_mode = WAL;');
     this.db.exec('PRAGMA busy_timeout = 5000;');
-    this.db.exec('PRAGMA synchronous = NORMAL;');
-    this.db.exec('PRAGMA cache_size = -64000;');
     this.db.exec('PRAGMA temp_store = MEMORY;');
-    this.db.exec('PRAGMA mmap_size = 268435456;');
+    try {
+      this.db.exec('PRAGMA journal_mode = WAL;');
+      this.db.exec('PRAGMA synchronous = NORMAL;');
+      this.db.exec('PRAGMA cache_size = -64000;');
+      this.db.exec('PRAGMA mmap_size = 268435456;');
+    } catch {
+      // Fall back cleanly if the host filesystem restricts WAL or mmap
+    }
     this.initializeSchema();
   }
 

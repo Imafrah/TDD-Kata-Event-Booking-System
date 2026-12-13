@@ -65,6 +65,14 @@ export function createApp(database: AppDatabase, customConfig?: Partial<AppConfi
 
   app.use('/api', apiRateLimiter);
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      service: 'TicketPulse Event Booking API',
+      status: 'ok',
+      health: '/api/health'
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     const dbReady = database.ping();
     const status = dbReady ? 200 : 503;

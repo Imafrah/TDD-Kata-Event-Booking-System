@@ -18,7 +18,7 @@ export interface AppConfig {
 }
 
 export function loadConfig(): AppConfig {
-  const isVercel = process.env.VERCEL === '1';
+  const isVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
   const defaultDbPath = isVercel
     ? '/tmp/event-booking.db'
     : path.resolve(process.cwd(), 'data', 'event-booking.db');
